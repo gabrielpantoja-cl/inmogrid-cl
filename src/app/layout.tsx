@@ -23,6 +23,7 @@ import {
 // y desde el LoginCard en /auth/login. El componente Footer.tsx se
 // conserva por si una ruta futura lo necesita específico.
 import VersionChecker from '@/shared/components/VersionChecker';
+import ShutdownNotice from '@/shared/components/layout/ShutdownNotice';
 import { organizationJsonLd, websiteJsonLd } from '@/shared/lib/seo/jsonld';
 
 // Configuración del Viewport
@@ -195,6 +196,9 @@ export default function RootLayout({
 
           {/* Detecta deploys nuevos y prompt de reload — ver VersionChecker.tsx */}
           <VersionChecker />
+
+          {/* Aviso de cierre: dominio no se renueva, vence 2027-04-09 */}
+          <ShutdownNotice />
 
         </CookieConsentProvider>
       </body>
