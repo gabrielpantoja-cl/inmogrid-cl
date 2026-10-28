@@ -97,8 +97,8 @@ export async function queryMapData(params: {
         r."superficieTerreno", r."superficieConstruida", r.destino, r."montoUf",
         r.monto::text as monto,
         r.observaciones
-      FROM referenciales r
-      LEFT JOIN conservadores c ON r."conservadorId" = c.id
+      FROM neon_mirror.referenciales r
+      LEFT JOIN neon_mirror.conservadores c ON r."conservadorId" = c.id
       WHERE (COALESCE(ST_Y(r.geom), r.lat)) IS NOT NULL
         AND (COALESCE(ST_X(r.geom), r.lng)) IS NOT NULL
         AND COALESCE(ST_Y(r.geom), r.lat) BETWEEN -90 AND 90
@@ -110,7 +110,7 @@ export async function queryMapData(params: {
     `,
     sql`
       SELECT COUNT(*)::int as total
-      FROM referenciales
+      FROM neon_mirror.referenciales
       WHERE (COALESCE(ST_Y(geom), lat)) IS NOT NULL
         AND (COALESCE(ST_X(geom), lng)) IS NOT NULL
         AND COALESCE(ST_Y(geom), lat) BETWEEN -90 AND 90
@@ -216,8 +216,8 @@ export async function queryMapDataExtended(params: {
         r.monto::text as monto,
         r.observaciones
         ${includePII ? sql`, r.comprador, r.vendedor` : sql``}
-      FROM referenciales r
-      LEFT JOIN conservadores c ON r."conservadorId" = c.id
+      FROM neon_mirror.referenciales r
+      LEFT JOIN neon_mirror.conservadores c ON r."conservadorId" = c.id
       WHERE (COALESCE(ST_Y(r.geom), r.lat)) IS NOT NULL
         AND (COALESCE(ST_X(r.geom), r.lng)) IS NOT NULL
         AND COALESCE(ST_Y(r.geom), r.lat) BETWEEN -90 AND 90
@@ -251,7 +251,7 @@ export async function queryMapDataExtended(params: {
     `,
     sql`
       SELECT COUNT(*)::int as total
-      FROM referenciales
+      FROM neon_mirror.referenciales
       WHERE (COALESCE(ST_Y(geom), lat)) IS NOT NULL
         AND (COALESCE(ST_X(geom), lng)) IS NOT NULL
         AND COALESCE(ST_Y(geom), lat) BETWEEN -90 AND 90
@@ -297,7 +297,7 @@ export async function queryComunas(): Promise<ComunaCount[]> {
   const sql = getNeonDb();
   const rows = await sql`
     SELECT comuna, COUNT(*)::int as count
-    FROM referenciales
+    FROM neon_mirror.referenciales
     WHERE comuna IS NOT NULL
       AND comuna <> ''
       AND (COALESCE(ST_Y(geom), lat)) IS NOT NULL
@@ -340,8 +340,8 @@ export async function queryConservadoresDirectory(): Promise<ConservadorEntry[]>
       c."sitioWeb"    AS "sitioWeb",
       c.jurisdiccion,
       COUNT(r.id)::int AS transacciones
-    FROM conservadores c
-    LEFT JOIN referenciales r ON r."conservadorId" = c.id
+    FROM neon_mirror.conservadores c
+    LEFT JOIN neon_mirror.referenciales r ON r."conservadorId" = c.id
     GROUP BY c.id, c.nombre, c.direccion, c.comuna, c.region,
              c.telefono, c.email, c."sitioWeb", c.jurisdiccion
     ORDER BY transacciones DESC, c.nombre
@@ -436,7 +436,7 @@ export async function queryComparables(params: {
       r.rol,
       r.fojas,
       r.numero
-    FROM referenciales r
+    FROM neon_mirror.referenciales r
     WHERE LOWER(r.comuna) = LOWER(${comuna})
       AND r.destino = ${destino}
       AND r."montoUf" IS NOT NULL
@@ -486,7 +486,7 @@ export async function queryReferencialStats(): Promise<{
     SELECT
       COUNT(*)::int as total,
       MAX("updatedAt") as last_update
-    FROM referenciales
+    FROM neon_mirror.referenciales
   `;
 
   return {

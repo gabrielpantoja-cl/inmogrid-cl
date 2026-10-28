@@ -5,11 +5,17 @@ declare global {
   var _neonDb: postgres.Sql | undefined;
 }
 
+/**
+ * Los datos de `referenciales` y `conservadores` se leen desde el schema
+ * `neon_mirror` de Supabase (copia de Neon). Se usa `DATABASE_URL`
+ * (pooler de transacciones, puerto 6543), por eso `prepare: false`.
+ * `REFERENCIALES_DATABASE_URL` permite apuntar a otra base si hiciera falta.
+ */
 function createNeonClient(): postgres.Sql {
-  const url = process.env.NEON_DATABASE_URL;
+  const url = process.env.REFERENCIALES_DATABASE_URL ?? process.env.DATABASE_URL;
   if (!url) {
     throw new Error(
-      'NEON_DATABASE_URL is not set. Add it to .env.local for development or Vercel env vars for production.'
+      'DATABASE_URL is not set. Add it to .env.local for development or Vercel env vars for production.'
     );
   }
   return postgres(url, {
@@ -17,13 +23,14 @@ function createNeonClient(): postgres.Sql {
     max: 5,
     idle_timeout: 20,
     connect_timeout: 10,
+    prepare: false,
   });
 }
 
 /**
- * Lazy-initialized Neon client singleton.
+ * Lazy-initialized client singleton for the referenciales mirror.
  * Defers connection creation until first use to avoid build-time errors
- * when NEON_DATABASE_URL is not available (e.g., during `next build`).
+ * when the database URL is not available (e.g., during `next build`).
  */
 export function getNeonDb(): postgres.Sql {
   if (!global._neonDb) {
@@ -33,7 +40,7 @@ export function getNeonDb(): postgres.Sql {
 }
 
 /**
- * Tests the Neon connection with a simple SELECT 1 query.
+ * Tests the referenciales mirror connection with a simple SELECT 1 query.
  * Returns status and response time in milliseconds.
  */
 export async function testNeonConnection(): Promise<{
