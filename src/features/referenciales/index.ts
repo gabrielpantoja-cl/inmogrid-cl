@@ -1,7 +1,9 @@
 // Barrel público del feature `referenciales`.
 // Consumidores (app/, otros features NO permitidos) deben importar desde aquí.
 
-export { default as ReferencialesMap } from './components/ReferencialesMap';
+// ReferencialesMap no se exporta aquí: importa Leaflet (usa `window`) y, al
+// pasar por este barrel, entraba al render del servidor y daba 500 en
+// /referenciales. ReferencialesExplorer lo carga con next/dynamic + ssr:false.
 export { default as ReferencialesStats } from './components/ReferencialesStats';
 export { default as ReportModal } from './components/ReportModal';
 export { default as ReferencialesExplorer } from './components/ReferencialesExplorer';

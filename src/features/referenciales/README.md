@@ -39,7 +39,6 @@ Importar siempre desde `@/features/referenciales`:
 
 ```ts
 import {
-  ReferencialesMap,
   ReferencialesExplorer,
   ReferencialesStats,
   ReportModal,
@@ -52,7 +51,9 @@ import {
 } from '@/features/referenciales';
 ```
 
-`ReferencialesMap` debe cargarse con `next/dynamic` + `ssr: false` porque Leaflet es browser-only.
+`ReferencialesMap` no está en el barrel: Leaflet es browser-only y cualquier import
+estático lo mete en el render del servidor (`window is not defined`). Se carga solo
+dentro de `ReferencialesExplorer` con `next/dynamic` + `ssr: false`.
 
 ## Dependencias
 
