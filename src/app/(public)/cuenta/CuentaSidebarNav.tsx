@@ -18,7 +18,7 @@ export function CuentaSidebarNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Navegación de cuenta" className="md:sticky md:top-20 md:self-start">
+    <nav aria-label="Navegación de cuenta" className="md:sticky md:top-[calc(5rem+var(--banner-h))] md:self-start">
       <ul className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible">
         {ITEMS.map((item) => {
           const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);

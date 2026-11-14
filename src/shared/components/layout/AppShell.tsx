@@ -16,7 +16,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-gray-50">
       <TopBar />
       <div className="mx-auto flex max-w-7xl">
-        <aside className="hidden md:block w-60 shrink-0 sticky top-14 self-start h-[calc(100vh-3.5rem)] overflow-y-auto border-r border-gray-100">
+        <aside className="hidden md:block w-60 shrink-0 sticky top-[calc(3.5rem+var(--banner-h))] self-start h-[calc(100vh-3.5rem-var(--banner-h))] overflow-y-auto border-r border-gray-100">
           <LeftSidebar />
         </aside>
         <main className="flex-1 min-w-0">{children}</main>

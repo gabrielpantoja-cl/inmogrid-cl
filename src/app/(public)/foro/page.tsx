@@ -104,7 +104,7 @@ export default async function ForoLandingPage({ searchParams }: PageProps) {
           />
         </div>
         <aside className="hidden lg:block w-72 shrink-0">
-          <div className="sticky top-20">
+          <div className="sticky top-[calc(5rem+var(--banner-h))]">
             <ForumSidebar
               trendingTags={trendingTags}
               unanswered={unanswered}

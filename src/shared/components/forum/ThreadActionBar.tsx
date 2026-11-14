@@ -143,7 +143,7 @@ export function ThreadActionBar({
   const containerClass =
     variant === 'detail'
       ? `flex items-center gap-0.5 sm:gap-1 rounded-xl border border-gray-200 bg-white/95 backdrop-blur px-2 py-1.5 ${
-          sticky ? 'sticky top-16 z-10 shadow-sm' : ''
+          sticky ? 'sticky top-[calc(4rem+var(--banner-h))] z-10 shadow-sm' : ''
         }`
       : 'flex items-center gap-0.5 sm:gap-1 px-2 sm:px-3 py-1.5 border-t border-gray-100 text-sm';
 

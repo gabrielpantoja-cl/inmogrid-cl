@@ -176,7 +176,7 @@ export function ThreadFeed({
       {/* Header sticky con tabs + tag activo. Usamos el mismo container del
           feed para que en mobile sea full-width y en desktop se alinee con
           las cards. */}
-      <div className="sticky top-14 z-20 -mx-4 md:-mx-6 px-4 md:px-6 bg-gray-50/95 backdrop-blur supports-[backdrop-filter]:bg-gray-50/80">
+      <div className="sticky top-[calc(3.5rem+var(--banner-h))] z-20 -mx-4 md:-mx-6 px-4 md:px-6 bg-gray-50/95 backdrop-blur supports-[backdrop-filter]:bg-gray-50/80">
         <div className="flex items-end justify-between gap-3 py-3">
           <div className="min-w-0">
             <h1 className="text-base font-bold text-gray-900 leading-tight">

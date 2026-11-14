@@ -14,6 +14,9 @@
  * no redefine valores. Cambiar un color aquí propaga a TODO el sistema.
  * ───────────────────────────────────────────────────────────────────────── */
 :root {
+  /* Altura del ShutdownBanner fijo arriba. Los sticky del sitio la suman a su `top`. */
+  --banner-h: 3rem;
+
   /* Marca */
   --primary:              239 184 16;   /* #EFB810 — amarillo mostaza */
   --primary-foreground:   0 0 0;        /* #000000 — texto sobre primary */

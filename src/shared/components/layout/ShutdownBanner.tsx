@@ -1,22 +1,28 @@
-import { CalendarX } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 
 /**
  * Banner permanente de cierre del sitio. Complementa a ShutdownNotice (modal
- * que se muestra una sola vez): este no se puede cerrar y aparece en todas
- * las páginas, para que quien ya descartó el modal siga viendo el aviso.
- * Va en el flujo normal (no sticky) para no desplazar los headers sticky
- * existentes (TopBar, PublicHeader, sidebar de AppShell con top-14).
+ * que se muestra una sola vez): este no se puede cerrar, aparece en todas las
+ * páginas y queda fijo arriba al hacer scroll.
+ *
+ * Su altura es fija y vive en la CSS var `--banner-h` (globals.css). Todos los
+ * elementos sticky del sitio (TopBar, PublicHeader, sidebar de AppShell,
+ * tabs del foro, etc.) suman `var(--banner-h)` a su `top` para quedar debajo.
+ * El texto es de una sola línea por breakpoint para no romper esa altura.
  */
 export function ShutdownBanner() {
   return (
     <div
       role="status"
-      className="w-full border-b-2 border-primary bg-neutral-950 px-4 py-2 text-center text-xs text-neutral-200 sm:text-sm"
+      className="sticky top-0 z-50 flex h-[var(--banner-h)] w-full items-center justify-center gap-2 overflow-hidden whitespace-nowrap border-b-2 border-gray-900 bg-primary px-3 text-sm font-bold text-gray-900 shadow-md md:text-base"
     >
-      <CalendarX className="mr-1.5 inline-block h-4 w-4 align-text-bottom text-primary" aria-hidden="true" />
-      inmogrid.cl dejará de funcionar el{' '}
-      <strong className="text-white">9 de abril de 2027</strong>, fecha en que vence el dominio.
-      <span className="hidden sm:inline"> Guarda la información que quieras conservar antes de esa fecha.</span>
+      <AlertTriangle className="h-5 w-5 shrink-0 motion-safe:animate-pulse" aria-hidden="true" />
+      <span className="truncate md:hidden">Sitio cierra el 9 de abril de 2027</span>
+      <span className="hidden truncate md:inline">
+        inmogrid.cl dejará de funcionar el <span className="underline decoration-2 underline-offset-2">9 de abril de 2027</span>
+        <span className="hidden lg:inline">, fecha en que vence el dominio.</span>
+        <span className="hidden 2xl:inline"> Guarda tu información antes de esa fecha.</span>
+      </span>
     </div>
   );
 }
