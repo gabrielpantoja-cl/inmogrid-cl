@@ -24,6 +24,7 @@ import {
 // conserva por si una ruta futura lo necesita específico.
 import VersionChecker from '@/shared/components/VersionChecker';
 import ShutdownNotice from '@/shared/components/layout/ShutdownNotice';
+import { ShutdownBanner } from '@/shared/components/layout/ShutdownBanner';
 import { organizationJsonLd, websiteJsonLd } from '@/shared/lib/seo/jsonld';
 
 // Configuración del Viewport
@@ -160,6 +161,9 @@ export default function RootLayout({
       </head>
       <body className={`antialiased ${poppins.className}`}>
         <CookieConsentProvider>
+          {/* Banner permanente de cierre (no descartable) — complementa ShutdownNotice */}
+          <ShutdownBanner />
+
           {children}
 
           {/* Componente para mostrar notificaciones (react-hot-toast) */}
