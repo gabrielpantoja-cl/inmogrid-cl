@@ -14,6 +14,8 @@
  * no redefine valores. Cambiar un color aquí propaga a TODO el sistema.
  * ───────────────────────────────────────────────────────────────────────── */
 :root {
+  color-scheme: light;
+
   /* Altura del ShutdownBanner fijo arriba. Los sticky del sitio la suman a su `top`. */
   --banner-h: 3rem;
 
@@ -295,17 +297,11 @@ img {
   @apply outline-2 outline-primary outline-offset-2;
 }
 
-/* Modo oscuro — override de CSS vars. Tailwind las consume automáticamente
- * vía `rgb(var(--X))`, así que cualquier clase como `bg-background` o
- * `text-foreground` cambia sin tocar código del componente. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background:       26 22 16;    /* #1A1610 */
-    --foreground:       245 240 232; /* #F5F0E8 */
-    --card:             42 35 24;    /* #2A2318 */
-    --card-foreground:  245 240 232;
-  }
-}
+/* Sin modo oscuro (2026-12-04): el bloque `prefers-color-scheme: dark` que
+ * solo oscurecía --background/--foreground dejaba inputs negros y etiquetas
+ * invisibles sobre las páginas claras (roadmap P0 #1). El sitio es solo
+ * claro; `color-scheme: light` (en :root) evita además que el navegador
+ * pinte controles nativos en oscuro. Un modo oscuro real queda en P3. */
 
 /* Utilidades personalizadas */
 .text-balance {

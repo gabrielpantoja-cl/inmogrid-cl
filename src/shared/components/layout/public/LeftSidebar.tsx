@@ -7,7 +7,6 @@ import {
   MapIcon,
   // SparklesIcon, // reactivar junto con la entrada de Sofia abajo
   DocumentDuplicateIcon,
-  CalendarIcon,
   BuildingLibraryIcon,
   CalculatorIcon,
 } from '@heroicons/react/24/outline';
@@ -27,7 +26,7 @@ interface NavItem {
   adminOnly?: boolean;
 }
 
-// Orden del sidebar: Foro → Blog → Eventos → Mapa → Directorio.
+// Orden del sidebar: Foro → Blog → Mapa → Tasación → Directorio.
 // Foro es el core del producto; Blog y Eventos siguen como contenido
 // editorial/eventual; Mapa es la herramienta clave; Directorio cierra la
 // lista como catálogo (fusión de Conservadores + Comunidad en una ruta
@@ -35,7 +34,8 @@ interface NavItem {
 const PRIMARY: NavItem[] = [
   { href: '/', label: 'Foro', icon: ChatBubbleLeftRightIcon },
   { href: '/blog', label: 'Blog', icon: DocumentDuplicateIcon },
-  { href: '/eventos', label: 'Eventos', icon: CalendarIcon, comingSoon: true },
+  // Eventos — oculto del menú hasta que tenga contenido (roadmap P0 #3).
+  // { href: '/eventos', label: 'Eventos', icon: CalendarIcon, comingSoon: true },
   { href: '/referenciales', label: 'Mapa', icon: MapIcon },
   { href: '/tasacion', label: 'Tasación', icon: CalculatorIcon },
   { href: '/directorio', label: 'Directorio', icon: BuildingLibraryIcon },

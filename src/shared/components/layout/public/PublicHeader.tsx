@@ -18,11 +18,11 @@ interface PublicNavLink {
   comingSoon?: boolean;
 }
 
-// Mismo orden que LeftSidebar: Foro / Blog / Eventos / Mapa / Directorio.
+// Mismo orden que LeftSidebar: Foro / Blog / Mapa / Directorio.
 const PUBLIC_NAV: PublicNavLink[] = [
   { href: '/', label: 'Foro' },
   { href: '/blog', label: 'Blog' },
-  { href: '/eventos', label: 'Eventos', comingSoon: true },
+  // Eventos — oculto hasta que tenga contenido (ver LeftSidebar).
   { href: '/referenciales', label: 'Mapa' },
   { href: '/directorio', label: 'Directorio' },
   // Sofia — desactivada (ver comentario en LeftSidebar).

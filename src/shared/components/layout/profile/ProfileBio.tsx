@@ -1,5 +1,7 @@
 'use client';
 
+import { professionLabel } from '@/shared/constants/professions';
+
 interface ProfileBioProps {
   bio?: string | null;
   location?: string | null;
@@ -44,7 +46,7 @@ export default function ProfileBio({
           {profession && (
             <div className="flex items-center gap-2 text-gray-600">
               <span className="text-xl">💼</span>
-              <span>{profession}</span>
+              <span>{professionLabel(profession)}</span>
             </div>
           )}
           {company && (

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prisma } from '@/shared/lib/prisma';
+import { professionLabel } from '@/shared/constants/professions';
 import { queryConservadoresDirectory } from '@/shared/lib/queries/referenciales';
 import { ConservadoresGrid } from '@/features/conservadores/components/ConservadoresGrid';
 
@@ -191,7 +192,7 @@ async function ProfesionalesSection() {
                   </p>
                   {profile.profession && (
                     <p className="text-xs text-primary font-medium">
-                      {profile.profession}
+                      {professionLabel(profile.profession)}
                     </p>
                   )}
                   {profile.tagline && (

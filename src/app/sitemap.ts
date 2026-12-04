@@ -19,7 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // declara explícito porque es un directorio reconocido y con volumen.
     { url: `${BASE_URL}/directorio`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${BASE_URL}/directorio?tab=conservadores`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${BASE_URL}/eventos`, lastModified: now, changeFrequency: 'weekly', priority: 0.6 },
     // Sofia — desactivada, fuera del sitemap hasta reactivar.
     // (ruta física en app/(public)/_sofia-disabled; ver LeftSidebar para el
     //  proceso completo de reactivación)

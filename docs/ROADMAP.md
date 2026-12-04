@@ -11,25 +11,26 @@ Esfuerzo: **S** = menos de 2 h · **M** = medio día a 1 día · **L** = varios 
 
 ## P0 — Errores visibles y promesas rotas (hacer primero)
 
-### 1. Modo oscuro a medias: formularios con fondo negro y etiquetas invisibles · S
+### 1. Modo oscuro a medias: formularios con fondo negro y etiquetas invisibles · S · ✅ hecho 2026-12-04
 - **Evidencia**: en `/tasacion`, con el sistema en modo oscuro (el caso de Gabriel en Brave), los inputs y selects quedan con fondo casi negro y las etiquetas ("Comuna", "Tipo de propiedad", "Superficie terreno"…) en un color crema casi blanco sobre la página blanca, así que **no se leen**. El campo "Comuna" sí queda claro, lo que agrega una inconsistencia.
 - **Causa**: `src/app/globals.css` tiene un bloque `@media (prefers-color-scheme: dark)` que solo cambia `--background`, `--foreground`, `--card` y `--card-foreground`. El resto del sitio usa fondos claros fijos (`bg-white`, `bg-gray-50`), así que todo componente que use `bg-background` o `text-foreground` queda en "modo oscuro" dentro de una página clara. Hay **8 archivos `.tsx`** con esas clases. `tailwind.config` declara `darkMode: ['class']`, pero nunca se activa la clase `dark`.
 - **Propuesta**: eliminar el bloque `prefers-color-scheme: dark` y declarar `color-scheme: light` en `:root`. El sitio fue diseñado en claro. Un modo oscuro real sería un proyecto aparte (P3), con todos los tokens y un toggle.
 - **Verificación**: Playwright con `emulateMedia({ colorScheme: 'dark' })` sobre `/tasacion`, `/perfil` y `/foro/nuevo`.
 
-### 2. El formulario "Avísame" de Eventos no guarda nada · S
+### 2. El formulario "Avísame" de Eventos no guarda nada · S · ✅ hecho 2026-12-04 (formulario eliminado)
 - **Evidencia**: `/eventos` muestra "Avísame cuando esté listo" y, al enviar, el toast "Te avisaremos cuando esté listo". Pero `src/shared/components/layout/public/ComingSoon.tsx` solo valida el email y cambia un estado local: **no hay `fetch` ni persistencia**. Es una promesa que el sitio no puede cumplir.
 - **Propuesta**: quitar el formulario (lo honesto y rápido) o guardarlo de verdad, por ejemplo en una tabla `waitlist` siguiendo el patrón de `site_poll_votes`.
 
-### 3. "Eventos · PRONTO" en la navegación principal · S
+### 3. "Eventos · PRONTO" en la navegación principal · S · ✅ hecho 2026-12-04 (fuera del menú y del sitemap, `noindex`)
 - **Evidencia**: el ítem lleva meses en el sidebar con el badge "PRONTO" y lleva a una página vacía. Un acceso principal que no tiene nada transmite abandono.
 - **Propuesta**: sacarlo del sidebar hasta que exista contenido. La ruta se puede mantener.
 
-### 4. Contenido de prueba publicado · S
+### 4. Contenido de prueba publicado · S · ⏸ descartado 2026-12-04
 - **Evidencia**: el feed público muestra "Este es un post de prueba" (autor "usuario de prueba", 29 abr).
 - **Propuesta**: borrarlo u ocultarlo desde la moderación. Conviene revisar si hay más perfiles o hilos de prueba.
+- **Decisión (2026-12-04)**: se deja publicado; tiene 4 comentarios y 1 like.
 
-### 5. Profesiones mostradas como código interno · S
+### 5. Profesiones mostradas como código interno · S · ✅ hecho 2026-12-04 (`src/shared/constants/professions.ts`)
 - **Evidencia**: en `/directorio` se lee `TASADOR_PERITO`, `CORREDOR_PROPIEDADES` y `PERITO_JUDICIAL` en mayúsculas y con guiones bajos.
 - **Causa**: `src/app/(public)/directorio/page.tsx:194` imprime `{profile.profession}` directo.
 - **Propuesta**: usar el mapa de etiquetas que ya existe en `src/features/profiles/lib/constants.ts` ("Tasador / Perito"…). Revisar si otras vistas de perfil hacen lo mismo.

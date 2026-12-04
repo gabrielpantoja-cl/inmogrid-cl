@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   title: 'Eventos',
   description:
     'Calendario de talleres, cursos y encuentros del sector inmobiliario chileno. Próximamente.',
+  // Sección sin contenido: fuera del menú, del sitemap y del índice de Google.
+  robots: { index: false, follow: true },
 };
 
 export default function EventosPage() {

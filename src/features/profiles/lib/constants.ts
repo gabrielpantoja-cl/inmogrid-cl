@@ -6,22 +6,12 @@
  */
 
 import { COMUNAS_CHILE } from '@/shared/constants/comunas';
+import { PROFESSION_LABELS } from '@/shared/constants/professions';
 
 export const PROFESSION_OPTIONS = [
   { value: '', label: 'Selecciona una opción' },
-  { value: 'TASADOR_PERITO', label: 'Tasador / Perito' },
-  { value: 'PERITO_JUDICIAL', label: 'Perito Judicial' },
-  { value: 'CORREDOR_PROPIEDADES', label: 'Corredor de Propiedades' },
-  { value: 'ADMINISTRADOR_PROP', label: 'Administrador de Propiedades' },
-  { value: 'ABOGADO_INMOBILIARIO', label: 'Abogado Inmobiliario' },
-  { value: 'ARQUITECTO', label: 'Arquitecto' },
-  { value: 'INGENIERO_CIVIL', label: 'Ingeniero Civil' },
-  { value: 'ACADEMICO', label: 'Académico' },
-  { value: 'FUNCIONARIO_PUBLICO', label: 'Funcionario Público' },
-  { value: 'INVERSIONISTA', label: 'Inversionista' },
-  { value: 'PROPIETARIO', label: 'Propietario' },
-  { value: 'OTRO', label: 'Otro' },
-] as const;
+  ...Object.entries(PROFESSION_LABELS).map(([value, label]) => ({ value, label })),
+];
 
 export const REGIONES = [
   'Región de Arica y Parinacota',
