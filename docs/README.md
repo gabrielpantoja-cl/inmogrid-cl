@@ -23,6 +23,7 @@ Esta carpeta contiene la documentación pública del proyecto. Si vas a contribu
 | [design-system.md](design-system.md) | Tokens semánticos, alpha modifiers, cómo agregar un color nuevo |
 | [arquitectura/patrones.md](arquitectura/patrones.md) | Patrones de código — forms, data fetching, auth, errores, SSR-safe hooks |
 | [arquitectura/ROADMAP-refactor.md](arquitectura/ROADMAP-refactor.md) | Roadmap de refactor hacia la estructura actual |
+| [ROADMAP.md](ROADMAP.md) | Roadmap de producto UX/UI — diagnóstico 2026-12-04 y prioridades si el sitio continúa |
 
 ### Decisiones arquitectónicas (ADRs)
 
