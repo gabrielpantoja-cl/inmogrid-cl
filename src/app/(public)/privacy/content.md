@@ -74,6 +74,7 @@ Todos estos proveedores cuentan con certificaciones y mecanismos contractuales d
 
 - **Sesión de autenticación Supabase**: mantiene tu sesión activa. Duración típica: hasta 7 días o hasta cierre manual de sesión.
 - **Preferencias de consentimiento**: recuerda tu elección sobre el banner de cookies.
+- **Encuesta de continuidad (`inmogrid_voter`)**: identificador aleatorio que evita votos duplicados en la encuesta "¿Debe seguir inmogrid.cl?" y te permite cambiar tu voto. Duración: 1 año. Junto al voto guardamos un hash irreversible de tu dirección IP (nunca la IP en claro) para limitar abusos. Los comentarios y datos de contacto que dejes en la encuesta son privados: solo los lee el administrador del sitio y no se publican.
 
 ### 5.2 Analíticas (requieren tu consentimiento)
 

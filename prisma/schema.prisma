@@ -67,6 +67,7 @@ model Profile {
   ReceivedNotifications           ForumNotification[] @relation("forum_notifications_recipient")
   SentNotifications               ForumNotification[] @relation("forum_notifications_actor")
   Appraisal                       Appraisal[]
+  SitePollVote                    SitePollVote[]
 
   @@map("profiles")
 }
@@ -413,6 +414,33 @@ model Appraisal {
   @@index([userId, createdAt])
   @@index([comuna])
   @@map("appraisals")
+}
+
+// ============================================================
+// ENCUESTA DE CONTINUIDAD DEL SITIO (2026-12-04)
+// Votan visitantes anónimos (cookie `inmogrid_voter`) y usuarios con sesión.
+// Además del unique por voterId hay un índice único parcial
+// (poll_slug, user_id) WHERE user_id IS NOT NULL definido solo en SQL
+// (scripts/sql/2026-12-04-site-poll-votes.sql) — Prisma no modela parciales.
+// ============================================================
+
+model SitePollVote {
+  id        String   @id @default(cuid())
+  pollSlug  String   @map("poll_slug")
+  choice    String   // 'yes' | 'no' (CHECK en SQL)
+  voterId   String   @map("voter_id")
+  userId    String?  @db.Uuid @map("user_id")
+  ipHash    String   @map("ip_hash")
+  comment   String?
+  contact   String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user Profile? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([pollSlug, voterId])
+  @@index([pollSlug, choice])
+  @@map("site_poll_votes")
 }
 
 // ============================================================

@@ -20,6 +20,8 @@ let threadWriteLimiter: Ratelimit | null = null;
 let commentWriteLimiter: Ratelimit | null = null;
 let reactionLimiter: Ratelimit | null = null;
 let reportLimiter: Ratelimit | null = null;
+// Encuesta de continuidad: por IP (los votantes son mayormente anónimos).
+let pollLimiter: Ratelimit | null = null;
 
 function initLimiters() {
   if (anonymousLimiter) return;
@@ -73,6 +75,36 @@ function initLimiters() {
     limiter: Ratelimit.slidingWindow(10, '1 d'),
     prefix: 'rl:forum:report',
   });
+
+  // 10 acciones por hora por IP (votar, cambiar voto, comentar).
+  pollLimiter = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(10, '1 h'),
+    prefix: 'rl:poll',
+  });
+}
+
+/**
+ * Rate limit por IP para la encuesta pública (votar y comentar): 10/hora.
+ * Fail-open si Redis no está disponible. Devuelve 429 o `null` si pasa.
+ */
+export async function checkPollRateLimit(ip: string): Promise<NextResponse | null> {
+  try {
+    initLimiters();
+    if (!pollLimiter) return null;
+
+    const result = await pollLimiter.limit(`ip_${ip}`);
+    if (result.success) return null;
+
+    const retryAfter = Math.max(1, Math.ceil((result.reset - Date.now()) / 1000));
+    return NextResponse.json(
+      { error: 'Demasiados intentos. Intenta de nuevo más tarde.', retryAfter },
+      { status: 429, headers: { 'Retry-After': String(retryAfter) } },
+    );
+  } catch (error) {
+    console.error('[ratelimit] poll rate limit failed, failing open:', error);
+    return null;
+  }
 }
 
 export type ForumAction = 'thread' | 'comment' | 'reaction' | 'report';
