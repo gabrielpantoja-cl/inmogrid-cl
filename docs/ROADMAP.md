@@ -88,6 +88,27 @@ Esfuerzo: **S** = menos de 2 h · **M** = medio día a 1 día · **L** = varios 
 ### 16. Medir antes de invertir · S
 - Google Analytics arranca con consentimiento denegado, así que hay pocos datos de uso. Hasta el cierre de la encuesta, las fuentes confiables son **Search Console** (qué páginas traen clics) y los **comentarios de `/admin/encuesta`**. Revisar ambas antes de priorizar P2.
 
+### 17. Páginas automáticas de referenciales por comuna (SEO programático) · L
+- **Idea (2026-12-04)**: una página indexable por comuna, por ejemplo `/referenciales/valdivia` o `/referenciales/puerto-montt`, generada sola desde los datos de Neon. Hoy el mapa es una sola URL que carga los datos en el navegador, así que Google no ve nada por comuna.
+- **Por qué**: son más de 215 mil transacciones reales del Conservador, algo que casi nadie publica en Chile. Hay búsquedas con demanda como "precio m² Valdivia", "valor terreno Coyhaique" o "cuánto vale una casa en Mariquina". Además, no requiere mantención: se construye una vez y se actualiza sola con cada ingesta. Es la mejora que más encaja con un sitio mantenido por una sola persona.
+- **Contenido de cada página**:
+  - número de transacciones y rango de años
+  - mediana de UF/m² por destino, usando `getSuperficieRelevante` / `valorUnitario` de `src/features/referenciales/lib/`
+  - tendencia por año
+  - un mapa chico de la comuna
+  - CBR que la cubre, enlazando al directorio
+  - enlaces a `/tasacion` (con la comuna precargada) y al mapa completo filtrado
+- **Reglas**:
+  - Publicar solo comunas con suficientes datos, por ejemplo **30 o más transacciones con superficie split**. El resto queda en `noindex` o no se genera, para evitar páginas pobres (*thin content*) que Google castiga.
+  - Mostrar **solo datos agregados**: nunca `comprador`, `vendedor` ni registros individuales identificables (Ley 19.628).
+  - Usar medianas, no promedios: los predios agrícolas distorsionan los promedios (ver punto 9).
+- **Implementación sugerida**:
+  - Ruta `src/app/(public)/referenciales/[comuna]/page.tsx` con ISR (`revalidate` de 1 día) y `generateStaticParams` solo para las comunas que cumplen el umbral.
+  - Una query agregada nueva en `src/shared/lib/queries/referenciales.ts`, que sea **una consulta por comuna**, no traer filas al servidor.
+  - `metadata` propia por comuna (title y description con la cifra principal), JSON-LD tipo `Dataset` y entrada en `sitemap.ts`.
+  - Slug de la comuna normalizado, sin tildes y en minúsculas.
+- **Antes de construir**: revisar en Search Console qué búsquedas traen tráfico hoy (punto 16) para confirmar la demanda.
+
 ---
 
 ## P3 — Más adelante
