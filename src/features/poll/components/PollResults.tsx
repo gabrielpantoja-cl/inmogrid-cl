@@ -43,7 +43,7 @@ interface Props {
 }
 
 export function PollResults({ results, onChangeVote }: Props) {
-  const { yes, no, total, verified, myVote, isClosed, closesAt } = results;
+  const { yes, no, total, myVote, isClosed, closesAt } = results;
   const leader = yes === no ? null : yes > no ? 'yes' : 'no';
   const days = daysUntil(closesAt);
 
@@ -56,9 +56,6 @@ export function PollResults({ results, onChangeVote }: Props) {
 
       <p className="text-xs text-neutral-400">
         {total} {total === 1 ? 'voto' : 'votos'} en total
-        {verified.yes + verified.no > 0 && (
-          <> · De usuarios registrados: {verified.yes} Sí · {verified.no} No</>
-        )}
       </p>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
