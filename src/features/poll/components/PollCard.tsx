@@ -7,6 +7,7 @@ import { isPollClosed, type PollChoice } from '../config';
 import { PollVoteStep } from './PollVoteStep';
 import { PollResults } from './PollResults';
 import { PollCommentForm } from './PollCommentForm';
+import { PollPie } from './PollPie';
 
 interface Props {
   /** Si se pasa, muestra "Ahora no" en el paso de votación (uso en modal). */
@@ -19,7 +20,8 @@ interface Props {
 /**
  * Encuesta de continuidad del sitio: votar → ver resultados → comentario
  * opcional. Estilo dark intencional (igual que el aviso anterior) para que el
- * contraste no dependa del tema. Los resultados solo se ven después de votar.
+ * contraste no dependa del tema. La torta con quién va ganando se ve siempre,
+ * también antes de votar (decisión 2026-12-06).
  */
 export function PollCard({ onDismiss, onVoted, titleId = 'poll-title' }: Props) {
   const { results, loading, submitting, error, vote, sendComment } = usePoll();
@@ -71,7 +73,10 @@ export function PollCard({ onDismiss, onVoted, titleId = 'poll-title' }: Props) 
       )}
 
       {results && !showResults && (
-        <PollVoteStep onVote={handleVote} submitting={submitting} currentVote={results.myVote} />
+        <>
+          {!changing && <PollPie results={results} />}
+          <PollVoteStep onVote={handleVote} submitting={submitting} currentVote={results.myVote} />
+        </>
       )}
 
       {error && (
