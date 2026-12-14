@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -17,7 +18,14 @@ import {
   type Referencial,
 } from '../lib/api';
 import { downloadCSV } from '../lib/csv';
+import { tipoSuperficiePrimaria } from '../lib/destino';
+import { montoCLP } from '../lib/tiles/format';
+import type { PuntoTesela } from '../lib/tiles/manifest';
+import { useTilesManifest } from '../hooks/useTilesManifest';
+import { useAuth } from '@/shared/hooks';
 import ReferencialesStats from './ReferencialesStats';
+import ReferencialesResumen from './ReferencialesResumen';
+import type { TilesMode } from './ReferencialesMap';
 
 const ReferencialesMap = dynamic(() => import('./ReferencialesMap'), {
   ssr: false,
@@ -137,23 +145,45 @@ export default function ReferencialesExplorer({
   const [onlyVisibleArea, setOnlyVisibleArea] = useState(false);
   const [mapBbox, setMapBbox] = useState<[number, number, number, number] | null>(null);
 
+  // Modo teselas: el mapa dibuja el `.pmtiles` del SIG (todas las
+  // transacciones, sin pedir filas a ninguna base). Si `tiles.json` falla, el
+  // explorador sigue como antes con `/api/*/map-data`.
+  const { estado: estadoTeselas, manifest, resumen } = useTilesManifest();
+  const tilesMode = estadoTeselas === 'activa' && manifest != null;
+  const usaApi = estadoTeselas === 'fallo';
+  const { isAdmin } = useAuth();
+  const [fuente, setFuente] = useState<'' | 'curada' | 'sii'>('');
+  const [supMin, setSupMin] = useState('');
+  const [supMax, setSupMax] = useState('');
+  const [avisoTeselas, setAvisoTeselas] = useState<string | null>(null);
+
   const years = useMemo(() => {
     const current = new Date().getFullYear();
+    if (tilesMode && resumen?.minAnio != null) {
+      const max = resumen.maxAnio ?? current;
+      return Array.from({ length: max - resumen.minAnio + 1 }, (_, i) => max - i);
+    }
     return Array.from({ length: 5 }, (_, i) => current - i);
-  }, []);
+  }, [tilesMode, resumen]);
 
   // Carga inicial de comunas (una vez por mount). En modo auth usa la
   // variante privada — mismo dataset, respuesta sin rate-limit.
   useEffect(() => {
+    if (!usaApi) return;
     const fetcher = isAuth ? fetchComunasAuth : fetchComunas;
     fetcher()
       .then((res) => setComunas(res.data ?? []))
       .catch(() => setComunas([]));
-  }, [isAuth]);
+  }, [isAuth, usaApi]);
 
   // Fetch inicial único. Se dispara solo al montar o cuando cambia `isAuth`
   // (auth → logout → anon). Después de eso, zero requests al servidor.
   useEffect(() => {
+    // Con teselas no se baja ninguna fila: solo se llama a la API si falló `tiles.json`.
+    if (!usaApi) {
+      setLoading(estadoTeselas === 'pendiente');
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -184,7 +214,7 @@ export default function ReferencialesExplorer({
     return () => {
       cancelled = true;
     };
-  }, [isAuth]);
+  }, [isAuth, usaApi, estadoTeselas]);
 
   // Filtrado client-side. Todos los criterios se aplican acá, sin tocar
   // el servidor. `useMemo` recomputa solo cuando cambia algún filtro o el
@@ -302,7 +332,71 @@ export default function ReferencialesExplorer({
     setConstruidaMax('');
     setQ('');
     setOnlyVisibleArea(false);
+    setFuente('');
+    setSupMin('');
+    setSupMax('');
   };
+
+  // Filtros del modo teselas como query (`predicadoFiltros`). Las claves
+  // coinciden con las del SIG; `fuente` y `q` son propias de inmogrid.
+  const tilesQs = useMemo(() => {
+    const sp = new URLSearchParams();
+    if (selectedComuna) sp.set('comuna', selectedComuna);
+    if (selectedAnio) {
+      sp.set('anio_min', selectedAnio);
+      sp.set('anio_max', selectedAnio);
+    }
+    if (fechaDesde) sp.set('fecha_desde', fechaDesde);
+    if (fechaHasta) sp.set('fecha_hasta', fechaHasta);
+    if (montoMin) sp.set('monto_min', montoMin);
+    if (montoMax) sp.set('monto_max', montoMax);
+    if (supMin) sp.set('sup_min', supMin);
+    if (supMax) sp.set('sup_max', supMax);
+    if (q.trim()) sp.set('q', q.trim());
+    if (fuente) sp.set('fuente', fuente);
+    return sp.toString();
+  }, [selectedComuna, selectedAnio, fechaDesde, fechaHasta, montoMin, montoMax, supMin, supMax, q, fuente]);
+
+  // El modal de reporte espera un `Referencial`: se arma desde el punto de la
+  // tesela (que trae una sola superficie, asignada según el destino).
+  const reportarPunto = useMemo(() => {
+    if (!onReport) return undefined;
+    return (p: PuntoTesela) => {
+      if (!p.id) return;
+      const construida = tipoSuperficiePrimaria(p.destino) === 'construida';
+      onReport({
+        id: p.id,
+        lat: p.lat,
+        lng: p.lng,
+        ...(p.fojas && { fojas: p.fojas }),
+        ...(p.numero != null && { numero: p.numero }),
+        ...(p.anio != null && { anio: p.anio }),
+        ...(p.conservador && { cbr: p.conservador }),
+        ...(p.predio && { predio: p.predio }),
+        ...(p.comuna && { comuna: p.comuna }),
+        ...(p.rol && { rol: p.rol }),
+        ...(p.destino && { destino: p.destino }),
+        ...(p.montoUf != null && { montoUf: p.montoUf }),
+        ...(p.monto != null && { monto: montoCLP(p.monto) }),
+        ...(p.superficie != null && (construida ? { superficieConstruida: p.superficie } : { superficieTerreno: p.superficie })),
+      });
+    };
+  }, [onReport]);
+
+  const handleAvisoTeselas = useCallback((t: string | null) => setAvisoTeselas(t), []);
+
+  const tilesProp: TilesMode | undefined = useMemo(
+    () =>
+      tilesMode && manifest
+        ? {
+            manifest,
+            qs: tilesQs,
+            ficha: { onReport: reportarPunto, admin: isAuth && isAdmin },
+            onAviso: handleAvisoTeselas,
+          }
+        : undefined,
+    [tilesMode, manifest, tilesQs, reportarPunto, isAuth, isAdmin, handleAvisoTeselas]
+  );
 
   const handleExport = () => {
     if (!referenciales.length) return;
@@ -330,13 +424,34 @@ export default function ReferencialesExplorer({
               className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
             >
               <option value="">Todas las comunas</option>
-              {comunas.map((c) => (
+              {(tilesMode ? resumen?.comunas ?? [] : comunas).map((c) => (
                 <option key={c.comuna} value={c.comuna}>
-                  {c.comuna} ({c.count})
+                  {c.comuna} ({c.count.toLocaleString('es-CL')})
                 </option>
               ))}
             </select>
           </div>
+
+          {tilesMode && (
+            <div>
+              <label
+                htmlFor={`explorer-fuente-${mode}`}
+                className="block text-xs font-medium text-gray-700 mb-1"
+              >
+                Fuente
+              </label>
+              <select
+                id={`explorer-fuente-${mode}`}
+                value={fuente}
+                onChange={(e) => setFuente(e.target.value as '' | 'curada' | 'sii')}
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              >
+                <option value="">Ambas (curadas y SII)</option>
+                <option value="curada">Curadas</option>
+                <option value="sii">SII</option>
+              </select>
+            </div>
+          )}
 
           <div>
             <label
@@ -433,6 +548,35 @@ export default function ReferencialesExplorer({
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
+              {tilesMode ? (
+                <>
+                  <label className="block">
+                    <span className="block text-xs font-medium text-gray-700 mb-1">
+                      Superficie mín (m²)
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={supMin}
+                      onChange={(e) => setSupMin(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="block text-xs font-medium text-gray-700 mb-1">
+                      Superficie máx (m²)
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={supMax}
+                      onChange={(e) => setSupMax(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                    />
+                  </label>
+                </>
+              ) : (
+                <>
               <div className="md:col-span-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-800">
                 <strong>Nota:</strong> los filtros de superficie aplican sobre los
                 campos estructurados <em>terreno</em> y <em>construida</em>.
@@ -487,6 +631,8 @@ export default function ReferencialesExplorer({
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
+                </>
+              )}
             </div>
 
             <label className="block">
@@ -502,6 +648,7 @@ export default function ReferencialesExplorer({
               />
             </label>
 
+            {!tilesMode && (
             <label className="inline-flex items-center gap-2 text-sm text-gray-700">
               <input
                 type="checkbox"
@@ -516,6 +663,7 @@ export default function ReferencialesExplorer({
                 </span>
               )}
             </label>
+            )}
 
             {/* Los filtros son reactivos — se aplican client-side a medida
                 que el user escribe. No hay botón "Aplicar" porque no hay
@@ -528,7 +676,17 @@ export default function ReferencialesExplorer({
             que los datos llegan, para no duplicar el estado de loading. */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500">
           <div>
-            {!loading && (
+            {!loading && tilesMode && manifest && (
+              <span>
+                <strong>{manifest.count.toLocaleString('es-CL')}</strong>{' '}
+                transacciones en el mapa
+                {tilesQs !== '' && ' · filtros aplicados sobre lo que se ve'}
+                {avisoTeselas && (
+                  <span className="block mt-1 text-amber-700">{avisoTeselas}</span>
+                )}
+              </span>
+            )}
+            {!loading && !tilesMode && (
               <span>
                 Mostrando{' '}
                 <strong>{referenciales.length.toLocaleString('es-CL')}</strong> registros
@@ -556,7 +714,7 @@ export default function ReferencialesExplorer({
               </span>
             )}
           </div>
-          {isAuth && (
+          {isAuth && !tilesMode && (
             <button
               type="button"
               onClick={handleExport}
@@ -609,17 +767,25 @@ export default function ReferencialesExplorer({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <div className="relative h-[600px] overflow-hidden rounded-xl border border-gray-200 bg-white">
+            {/* El mapa espera al manifiesto: `bounds`/`center` de MapContainer no cambian después de montar. */}
+            {estadoTeselas !== 'pendiente' && (
             <ReferencialesMap
-              referenciales={referenciales}
-              onReport={onReport}
-              onBoundsChange={isAuth ? setMapBbox : undefined}
-            />
+                referenciales={tilesMode ? [] : referenciales}
+                tiles={tilesProp}
+                onReport={onReport}
+                onBoundsChange={isAuth && !tilesMode ? setMapBbox : undefined}
+              />
+            )}
             {loading && <MapLoadingOverlay label="Cargando referenciales…" />}
           </div>
         </div>
 
         <aside className="lg:col-span-1">
-          <ReferencialesStats referenciales={referenciales} />
+          {tilesMode ? (
+            <ReferencialesResumen resumen={resumen} total={manifest?.count ?? 0} />
+          ) : (
+            <ReferencialesStats referenciales={referenciales} />
+          )}
         </aside>
       </div>
 

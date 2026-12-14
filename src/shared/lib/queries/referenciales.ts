@@ -323,6 +323,37 @@ export type ConservadorEntry = {
   transacciones: number;
 };
 
+/** Datos personales de una referencial curada. Solo para el endpoint admin por id. */
+export type ReferencialPII = {
+  id: string;
+  comprador: string | null;
+  vendedor: string | null;
+  observaciones: string | null;
+};
+
+/**
+ * Comprador, vendedor y observaciones de UNA referencial curada (id uuid).
+ * Existe para que los datos personales nunca viajen en lote: el llamador debe
+ * haber verificado el rol admin antes.
+ */
+export async function queryReferencialPII(id: string): Promise<ReferencialPII | null> {
+  const sql = getNeonDb();
+  const rows = await sql`
+    SELECT r.id, r.comprador, r.vendedor, r.observaciones
+    FROM neon_mirror.referenciales r
+    WHERE r.id = ${id}
+    LIMIT 1
+  `;
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    id: row.id as string,
+    comprador: (row.comprador as string | null) ?? null,
+    vendedor: (row.vendedor as string | null) ?? null,
+    observaciones: (row.observaciones as string | null) ?? null,
+  };
+}
+
 /**
  * Query conservadores directory from Neon with transaction counts joined from referenciales.
  * Ordered by transaction count desc, then alphabetically.

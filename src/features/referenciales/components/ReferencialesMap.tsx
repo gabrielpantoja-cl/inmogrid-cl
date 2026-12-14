@@ -16,11 +16,25 @@ import Supercluster from 'supercluster';
 import type { Referencial } from '../lib/api';
 import { destinoLabel } from '../lib/destino';
 import MapGeocoder from './MapGeocoder';
+import { useTransaccionesLayer } from '../hooks/useTransaccionesLayer';
+import type { TilesManifest } from '../lib/tiles/manifest';
+import type { OpcionesFicha } from '../lib/tiles/popup';
 import './map-markers.css';
 import './map-geocoder.css';
 
+/** Modo teselas: el mapa dibuja el `.pmtiles` del SIG y ignora `referenciales`. */
+export interface TilesMode {
+  manifest: TilesManifest;
+  /** Filtros como query (`comuna=…&fuente=sii`); se aplican en el navegador. */
+  qs: string;
+  ficha: OpcionesFicha;
+  onAviso?: (texto: string | null) => void;
+}
+
 interface Props {
   referenciales: Referencial[];
+  /** Si viene, reemplaza al clúster de puntos por la capa de teselas. */
+  tiles?: TilesMode;
   center?: [number, number];
   zoom?: number;
   onReport?: (r: Referencial) => void;
@@ -357,8 +371,27 @@ function ClusteredMarkers({
   );
 }
 
+/** Chile continental: la vista inicial del modo teselas. */
+const CHILE_BOUNDS: L.LatLngBoundsLiteral = [
+  [-55.6, -75.8],
+  [-17.4, -66.3],
+];
+/** Bajo z4 el `.pmtiles` no trae datos. */
+const TILES_MIN_ZOOM = 4;
+
+function TilesHost({ tiles }: { tiles: TilesMode }) {
+  useTransaccionesLayer({
+    manifest: tiles.manifest,
+    qs: tiles.qs,
+    ficha: tiles.ficha,
+    onAviso: tiles.onAviso,
+  });
+  return null;
+}
+
 export default function ReferencialesMap({
   referenciales,
+  tiles,
   center = [-33.4489, -70.6693],
   zoom = 10,
   onReport,
@@ -371,22 +404,33 @@ export default function ReferencialesMap({
 
   return (
     <MapContainer
-      center={center}
-      zoom={zoom}
+      {...(tiles
+        ? { bounds: CHILE_BOUNDS, minZoom: TILES_MIN_ZOOM }
+        : { center, zoom })}
       scrollWheelZoom
       style={{ height: '100%', width: '100%' }}
     >
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; datos: CBR Chile'
+        attribution={
+          tiles
+            ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; Fuente: elaboración propia sobre registros públicos del SII y los CBR &middot; datos CC BY-NC 4.0'
+            : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; datos: CBR Chile'
+        }
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <FitBounds points={valid} />
       <MapGeocoder />
-      <ClusteredMarkers
-        points={valid}
-        onReport={onReport}
-        onBoundsChange={onBoundsChange}
-      />
+      {tiles ? (
+        <TilesHost tiles={tiles} />
+      ) : (
+        <>
+          <FitBounds points={valid} />
+          <ClusteredMarkers
+            points={valid}
+            onReport={onReport}
+            onBoundsChange={onBoundsChange}
+          />
+        </>
+      )}
     </MapContainer>
   );
 }

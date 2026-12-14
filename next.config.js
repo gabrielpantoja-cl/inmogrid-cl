@@ -94,7 +94,7 @@ const nextConfig = {
       base-uri 'self';
       form-action 'self';
       frame-ancestors 'none';
-      connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.google-analytics.com https://www.googletagmanager.com https://vercel.live/ https://vitals.vercel-insights.com https://api.openai.com https://nominatim.openstreetmap.org https://generativelanguage.googleapis.com ws://127.0.0.1:* ws://localhost:*;
+      connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.google-analytics.com https://www.googletagmanager.com https://vercel.live/ https://vitals.vercel-insights.com https://api.openai.com https://nominatim.openstreetmap.org https://datos.gabrielpantoja.cl https://generativelanguage.googleapis.com ws://127.0.0.1:* ws://localhost:*;
       block-all-mixed-content;
       upgrade-insecure-requests;
     `;
