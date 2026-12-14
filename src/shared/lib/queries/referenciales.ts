@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import { getNeonDb } from '@/shared/lib/neon';
 import {
   MapPointRowSchema,
@@ -326,7 +327,7 @@ export type ConservadorEntry = {
  * Query conservadores directory from Neon with transaction counts joined from referenciales.
  * Ordered by transaction count desc, then alphabetically.
  */
-export async function queryConservadoresDirectory(): Promise<ConservadorEntry[]> {
+async function queryConservadoresDirectoryUncached(): Promise<ConservadorEntry[]> {
   const sql = getNeonDb();
   const rows = await sql`
     SELECT
@@ -359,6 +360,16 @@ export async function queryConservadoresDirectory(): Promise<ConservadorEntry[]>
     transacciones: (r.transacciones as number) ?? 0,
   }));
 }
+
+/**
+ * Directorio de CBR con caché de 24 h: el JOIN + COUNT sobre ~215k filas no
+ * debe correr en cada visita (la ingesta cambia los conteos una vez al día).
+ */
+export const queryConservadoresDirectory = unstable_cache(
+  queryConservadoresDirectoryUncached,
+  ['conservadores-directory'],
+  { revalidate: 86400 }
+);
 
 export type ComparableRow = {
   id: string;

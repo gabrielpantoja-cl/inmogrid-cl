@@ -102,7 +102,7 @@ const bboxTuple = z.tuple([z.number(), z.number(), z.number(), z.number()]);
 export const MapDataExtendedQueryParamsSchema = z.object({
   comuna: z.string().max(100).optional(),
   anio: z.coerce.number().int().min(1900).max(2100).optional(),
-  limit: z.coerce.number().int().min(1).max(200000).optional().default(50000),
+  limit: z.coerce.number().int().min(1).max(200000).optional().default(5000),
   fechaDesde: z.coerce.date().optional(),
   fechaHasta: z.coerce.date().optional(),
   montoMin: z.coerce.number().int().nonnegative().optional(),

@@ -5,8 +5,6 @@ import { professionLabel } from '@/shared/constants/professions';
 import { queryConservadoresDirectory } from '@/shared/lib/queries/referenciales';
 import { ConservadoresGrid } from '@/features/conservadores/components/ConservadoresGrid';
 
-export const dynamic = 'force-dynamic';
-
 type DirectoryTab = 'profesionales' | 'conservadores';
 
 interface Props {

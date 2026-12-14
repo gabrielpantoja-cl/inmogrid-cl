@@ -10,7 +10,9 @@ import { queryMapDataExtended } from '@/shared/lib/queries/referenciales';
  *   - Requiere sesión de Supabase (401 sin user).
  *   - Sin rate-limit (la sesión es el gate).
  *   - Sin CORS — same-origin, cookie-based.
- *   - Cache `no-store` — respuesta siempre fresca.
+ *   - Cache `private, max-age=300` (por usuario; nunca en CDN compartido).
+ *   - Límite por defecto 5 000. TODO (Fase 2 del plan): exigir `bbox`/`comuna`
+ *     sobre ese tope cuando el mapa deje de cargar en bruto.
  *   - CAP de filas: 200 000 (vs 50 000 del público).
  *   - Filtros avanzados: fechaDesde/Hasta, montoMin/Max,
  *     superficieTerrenoMin/Max, superficieConstruidaMin/Max, bbox,
@@ -119,7 +121,7 @@ export async function GET(request: NextRequest) {
           authenticated: true,
         },
       },
-      { headers: { 'Cache-Control': 'no-store' } }
+      { headers: { 'Cache-Control': 'private, max-age=300' } }
     );
   } catch (error) {
     console.error('[API auth] /api/referenciales/map-data error:', error);

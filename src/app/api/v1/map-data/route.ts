@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
         headers: {
           ...corsHeaders(),
           ...rlHeaders,
-          'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
+          'Cache-Control': 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400',
         },
       }
     );

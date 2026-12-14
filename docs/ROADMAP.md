@@ -69,6 +69,11 @@ Esfuerzo: **S** = menos de 2 h · **M** = medio día a 1 día · **L** = varios 
 - **Evidencia**: en 390 px, el header muestra solo el menú, el logo e "Iniciar sesión". La barra "Buscar hilos del foro…" desaparece.
 - **Propuesta**: un ícono de lupa en el header móvil que abra la búsqueda.
 
+### 18. Mapa de referenciales sobre las teselas del SIG · M–L
+- **Evidencia (2026-12-14)**: la base principal tiene 462.093 transacciones (215.402 curadas + 246.691 SII). inmogrid lee solo las curadas desde el espejo de Supabase, sin aplicar las correcciones, y el mapa público baja una muestra de 20.000 filas en JSON.
+- **Propuesta**: consumir el `.pmtiles` que ya publica el SIG en R2, con un filtro de Fuente, y dejar la API solo para la tabla, la ficha del admin y la tasación. Absorbe los puntos 8 y 9.
+- **Plan completo**: [plan-mapa-referenciales.md](plan-mapa-referenciales.md).
+
 ---
 
 ## P2 — Producto: que el sitio se explique solo
