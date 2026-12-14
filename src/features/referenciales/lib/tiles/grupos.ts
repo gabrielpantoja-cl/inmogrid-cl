@@ -72,11 +72,18 @@ export interface Par {
   n: number;
 }
 
+/** Par con fuente (atributo opcional `paresf`): `c` curada, `s` SII. */
+export interface ParFuente extends Par {
+  fuente: 'c' | 's';
+}
+
 /** Grupo precalculado por el publicador: una comuna en una celda. */
 export interface GrupoPrecalculado {
   comuna: string;
   n: number;
   pares: Par[];
+  /** Solo si el `.pmtiles` trae `paresf`: con él el filtro de Fuente es exacto bajo z12. */
+  paresf?: ParFuente[];
 }
 
 /**
@@ -97,6 +104,25 @@ export function parsePares(raw: string): Par[] | null {
     const n = Number(c);
     if (n <= 0) return null;
     out.push({ destino: d === '' ? null : d, anio: a === '' ? null : Number(a), n });
+  }
+  return out;
+}
+
+/**
+ * `"c:A:2024:12,s:H:2025:4,s::2023:1"` → pares con fuente (`c` curada, `s` SII).
+ * Mismo criterio que `parsePares`: un trozo mal formado invalida todo el atributo
+ * (y el mapa cae a ignorar la fuente bajo z12, con aviso).
+ */
+export function parseParesF(raw: string): ParFuente[] | null {
+  if (raw === '') return [];
+  const out: ParFuente[] = [];
+  for (const trozo of raw.split(',')) {
+    const i = trozo.indexOf(':');
+    const f = trozo.slice(0, i);
+    if (i < 0 || (f !== 'c' && f !== 's')) return null;
+    const par = parsePares(trozo.slice(i + 1));
+    if (!par || par.length !== 1) return null;
+    out.push({ ...par[0], fuente: f });
   }
   return out;
 }
@@ -162,15 +188,24 @@ export function contadorGrupos(qs: string): ((g: GrupoPrecalculado) => number) |
   const anioMin = num(sp, 'anio_min');
   const anioMax = num(sp, 'anio_max');
   const filtraAnio = anioMin != null || anioMax != null;
-  if (!filtraComuna && destinos.size === 0 && !filtraAnio) return null;
+  const fuenteQs = sp.get('fuente');
+  // Con `paresf` el filtro de fuente es exacto; sin él se ignora (y se avisa aparte).
+  const fuente = fuenteQs === 'curada' ? 'c' : fuenteQs === 'sii' ? 's' : null;
+  if (!filtraComuna && destinos.size === 0 && !filtraAnio && !fuente) return null;
+  const cuenta = (p: Par) => {
+    if (destinos.size > 0 && (p.destino == null || !destinos.has(p.destino))) return 0;
+    if (filtraAnio && (p.anio == null || (anioMin != null && p.anio < anioMin) || (anioMax != null && p.anio > anioMax))) return 0;
+    return p.n;
+  };
   return (g) => {
     if (filtraComuna && g.comuna !== comuna) return 0;
-    if (destinos.size === 0 && !filtraAnio) return g.n;
+    const usaF = fuente != null && g.paresf != null;
+    if (destinos.size === 0 && !filtraAnio && !usaF) return g.n;
     let n = 0;
-    for (const p of g.pares) {
-      if (destinos.size > 0 && (p.destino == null || !destinos.has(p.destino))) continue;
-      if (filtraAnio && (p.anio == null || (anioMin != null && p.anio < anioMin) || (anioMax != null && p.anio > anioMax))) continue;
-      n += p.n;
+    if (usaF) {
+      for (const p of g.paresf!) if (p.fuente === fuente) n += cuenta(p);
+    } else {
+      for (const p of g.pares) n += cuenta(p);
     }
     return n;
   };

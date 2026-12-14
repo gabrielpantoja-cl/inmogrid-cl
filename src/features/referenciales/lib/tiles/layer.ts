@@ -28,6 +28,7 @@ import {
   contadorGrupos,
   esGrupoPrecalculado,
   filtrosInexactos,
+  parseParesF,
   parsePares,
   posicionEnTesela,
   textoConteo,
@@ -116,7 +117,11 @@ function decodificar(data: ArrayBuffer, z: number, x: number, y: number): Tesela
       const props = f.properties as PropsTesela;
       if (esGrupoPrecalculado(props)) {
         const pares = parsePares(props.pares as string);
-        if (pares) out.grupos.push({ ...pos, comuna: props.comuna as string, n: props.n as number, pares });
+        if (pares) {
+          // `paresf` es opcional: si falta o viene mal formado, el filtro de fuente bajo z12 se avisa como inexacto.
+          const paresf = typeof props.paresf === 'string' ? parseParesF(props.paresf) : null;
+          out.grupos.push({ ...pos, comuna: props.comuna as string, n: props.n as number, pares, ...(paresf && { paresf }) });
+        }
         continue;
       }
       const s = (k: string) => (typeof props[k] === 'string' ? (props[k] as string) : null);
@@ -144,6 +149,8 @@ export class TransaccionesLayer extends L.Layer {
   private predicado: ((p: PuntoFiltrable) => boolean) | null = null;
   private contador: ((g: GrupoPrecalculado) => number) | null = null;
   private inexactos: string[] = [];
+  /** `inexactos` menos «fuente» cuando las teselas a la vista traen `paresf`. */
+  private inexactosVigentes: string[] = [];
   private canvas: HTMLCanvasElement | null = null;
   private dibujados: Dibujado[] = [];
   private modo: Modo = 'grupos';
@@ -171,6 +178,7 @@ export class TransaccionesLayer extends L.Layer {
     this.predicado = predicadoFiltros(qs);
     this.contador = contadorGrupos(qs);
     this.inexactos = filtrosInexactos(qs);
+    this.inexactosVigentes = this.inexactos;
     this.programar();
   }
 
@@ -296,13 +304,15 @@ export class TransaccionesLayer extends L.Layer {
       this.setAviso(legado && pred ? AVISO_MUESTRA : null);
     } else {
       this.modo = 'grupos';
+      const conParesF = leidas.some((t) => t.grupos.some((g) => g.paresf));
+      this.inexactosVigentes = conParesF ? this.inexactos.filter((n) => n !== 'fuente') : this.inexactos;
       const cuenta = this.contador;
       const items: Item<Ref>[] = [];
       for (const t of leidas) {
         for (const g of t.grupos) items.push({ X: g.X, Y: g.Y, peso: cuenta ? cuenta(g) : g.n, ref: { grupo: g } });
       }
       grupos = agrupar(items, zi);
-      this.setAviso(avisoFiltrosInexactos(this.inexactos));
+      this.setAviso(avisoFiltrosInexactos(this.inexactosVigentes));
     }
 
     const escala = 256 * 2 ** z;
@@ -369,8 +379,8 @@ export class TransaccionesLayer extends L.Layer {
     if (this.modo === 'sueltos') return textoConteo(this.puntosCercanos(lp).length || 1);
     const base = textoConteo(d.n);
     const enGrupos = d.grupo.refs.some((r) => r.grupo);
-    if (!enGrupos || this.inexactos.length === 0) return base;
-    return `${base} (sin el filtro de ${unirNombres(this.inexactos)})`;
+    if (!enGrupos || this.inexactosVigentes.length === 0) return base;
+    return `${base} (sin el filtro de ${unirNombres(this.inexactosVigentes)})`;
   }
 
   private alClic = (e: L.LeafletMouseEvent) => {

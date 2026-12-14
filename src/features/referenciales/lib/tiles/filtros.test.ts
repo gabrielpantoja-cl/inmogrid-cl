@@ -1,6 +1,6 @@
 import { predicadoFiltros, type PuntoFiltrable } from './filtros';
-import { parseTilesManifest } from './manifest';
-import { avisoFiltrosInexactos, filtrosInexactos } from './grupos';
+import { parseExportes, parseTilesManifest } from './manifest';
+import { avisoFiltrosInexactos, contadorGrupos, filtrosInexactos, parseParesF, type GrupoPrecalculado } from './grupos';
 import { lineaOrigen, esIdCurada } from './popup';
 
 const base: PuntoFiltrable = {
@@ -69,5 +69,46 @@ describe('ficha', () => {
     expect(esIdCurada('3f2b8c1e-9a4d-4c11-8b7e-0a1b2c3d4e5f')).toBe(true);
     expect(esIdCurada('s-123')).toBe(false);
     expect(esIdCurada(null)).toBe(false);
+  });
+});
+
+describe('paresf (filtro de fuente exacto bajo z12)', () => {
+  it('parsea fuente:destino:año:n con campos vacíos', () => {
+    expect(parseParesF('c:H:2024:12,s::2025:3')).toEqual([
+      { fuente: 'c', destino: 'H', anio: 2024, n: 12 },
+      { fuente: 's', destino: null, anio: 2025, n: 3 },
+    ]);
+    expect(parseParesF('')).toEqual([]);
+  });
+  it('un trozo mal formado invalida todo', () => {
+    expect(parseParesF('x:H:2024:1')).toBeNull();
+    expect(parseParesF('c:H:2024')).toBeNull();
+    expect(parseParesF('c:H:2024:0')).toBeNull();
+  });
+  const g: GrupoPrecalculado = {
+    comuna: 'Valdivia', n: 15,
+    pares: [{ destino: 'H', anio: 2024, n: 12 }, { destino: null, anio: 2025, n: 3 }],
+    paresf: [{ fuente: 'c', destino: 'H', anio: 2024, n: 5 }, { fuente: 's', destino: 'H', anio: 2024, n: 7 }, { fuente: 's', destino: null, anio: 2025, n: 3 }],
+  };
+  it('cuenta por fuente cuando el grupo trae paresf', () => {
+    expect(contadorGrupos('fuente=curada')!(g)).toBe(5);
+    expect(contadorGrupos('fuente=sii')!(g)).toBe(10);
+    expect(contadorGrupos('fuente=sii&anio_min=2025')!(g)).toBe(3);
+    expect(contadorGrupos('fuente=sii&destinos=H')!(g)).toBe(7);
+  });
+  it('sin paresf ignora la fuente y cuenta el grupo entero', () => {
+    const { paresf: _omit, ...sinF } = g;
+    void _omit;
+    expect(contadorGrupos('fuente=sii')!(sinF)).toBe(15);
+  });
+});
+
+describe('parseExportes', () => {
+  it('arma las URL del SIG y rechaza nombres raros', () => {
+    const ok = parseExportes({ count: 10, csv: 'referenciales-1.2.csv.gz', geojson: 'referenciales-1.2.geojson.gz' });
+    expect(ok?.csv).toMatch(/\/referenciales-1\.2\.csv\.gz$/);
+    expect(ok?.count).toBe(10);
+    expect(parseExportes({ csv: '../x.csv.gz', geojson: 'otro.json' })).toBeNull();
+    expect(parseExportes(null)).toBeNull();
   });
 });

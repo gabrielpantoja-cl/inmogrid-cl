@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchTilesManifest, teselasHabilitadas, type TilesManifest } from '../lib/tiles/manifest';
+import { fetchExportes, fetchTilesManifest, teselasHabilitadas, type Exportes, type TilesManifest } from '../lib/tiles/manifest';
 import { fetchResumen, type Resumen } from '../lib/tiles/resumen';
 
 /**
@@ -17,10 +17,12 @@ export function useTilesManifest(): {
   estado: EstadoTeselas;
   manifest: TilesManifest | null;
   resumen: Resumen | null;
+  exportes: Exportes | null;
 } {
   const [estado, setEstado] = useState<EstadoTeselas>(() => (teselasHabilitadas() ? 'pendiente' : 'fallo'));
   const [manifest, setManifest] = useState<TilesManifest | null>(null);
   const [resumen, setResumen] = useState<Resumen | null>(null);
+  const [exportes, setExportes] = useState<Exportes | null>(null);
 
   // Una sola vez por montaje: si dependiera de `estado`, al pasar a `activa` la
   // limpieza abortaría la descarga del resumen que acaba de empezar.
@@ -35,9 +37,12 @@ export function useTilesManifest(): {
       fetchResumen(m, ctrl.signal).then((r) => {
         if (!ctrl.signal.aborted) setResumen(r);
       });
+      fetchExportes(ctrl.signal).then((x) => {
+        if (!ctrl.signal.aborted) setExportes(x);
+      });
     });
     return () => ctrl.abort();
   }, []);
 
-  return { estado, manifest, resumen };
+  return { estado, manifest, resumen, exportes };
 }

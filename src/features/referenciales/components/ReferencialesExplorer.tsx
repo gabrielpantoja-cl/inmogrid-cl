@@ -148,7 +148,7 @@ export default function ReferencialesExplorer({
   // Modo teselas: el mapa dibuja el `.pmtiles` del SIG (todas las
   // transacciones, sin pedir filas a ninguna base). Si `tiles.json` falla, el
   // explorador sigue como antes con `/api/*/map-data`.
-  const { estado: estadoTeselas, manifest, resumen } = useTilesManifest();
+  const { estado: estadoTeselas, manifest, resumen, exportes } = useTilesManifest();
   const tilesMode = estadoTeselas === 'activa' && manifest != null;
   const usaApi = estadoTeselas === 'fallo';
   const { isAdmin } = useAuth();
@@ -714,6 +714,33 @@ export default function ReferencialesExplorer({
               </span>
             )}
           </div>
+          {isAuth && tilesMode && exportes && (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+              <span>
+                Descargar curadas
+                {exportes.count > 0 && ` (${exportes.count.toLocaleString('es-CL')})`}:
+              </span>
+              {exportes.csv && (
+                <a
+                  href={exportes.csv}
+                  download
+                  className="rounded-md border border-gray-300 bg-white px-2.5 py-1 font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  CSV
+                </a>
+              )}
+              {exportes.geojson && (
+                <a
+                  href={exportes.geojson}
+                  download
+                  className="rounded-md border border-gray-300 bg-white px-2.5 py-1 font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  GeoJSON
+                </a>
+              )}
+              <span className="text-gray-400">(.gz · CC BY-NC 4.0)</span>
+            </div>
+          )}
           {isAuth && !tilesMode && (
             <button
               type="button"

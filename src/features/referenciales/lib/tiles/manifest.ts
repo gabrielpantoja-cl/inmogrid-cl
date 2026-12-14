@@ -109,3 +109,35 @@ export function propsAPunto(p: PropsTesela, lat: number, lng: number): PuntoTese
     conservador: s('conservador'),
   };
 }
+
+/** Archivos descargables que publica el SIG (`manifest.json`, hoy solo las curadas). */
+export interface Exportes {
+  /** URL absoluta, o null si esa publicación no la trae. */
+  csv: string | null;
+  geojson: string | null;
+  /** Cantidad de registros de esos archivos. */
+  count: number;
+}
+
+const ARCHIVO_EXPORT = /^referenciales-[\w.]+\.(csv|geojson)\.gz$/;
+
+export function parseExportes(raw: unknown): Exportes | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const m = raw as Record<string, unknown>;
+  const url = (k: string, ext: string) =>
+    typeof m[k] === 'string' && ARCHIVO_EXPORT.test(m[k] as string) && (m[k] as string).includes(`.${ext}.gz`) ? TILES_BASE + (m[k] as string) : null;
+  const csv = url('csv', 'csv');
+  const geojson = url('geojson', 'geojson');
+  if (!csv && !geojson) return null;
+  return { csv, geojson, count: typeof m.count === 'number' ? m.count : 0 };
+}
+
+/** `null` si no hay `manifest.json` o falla: el botón de exportar simplemente no aparece. */
+export async function fetchExportes(signal?: AbortSignal): Promise<Exportes | null> {
+  try {
+    const r = await fetch(TILES_BASE + 'manifest.json', { signal });
+    return r.ok ? parseExportes(await r.json()) : null;
+  } catch {
+    return null;
+  }
+}
