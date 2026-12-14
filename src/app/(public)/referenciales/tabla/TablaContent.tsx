@@ -220,9 +220,16 @@ export default function TablaContent() {
             J**n P***z
           </code>
           ) para proteger la identidad de las partes. Esto es parte del
-          cumplimiento de la Ley 19.628 de protección de datos personales.
+          cumplimiento de la Ley 19.628 y la Ley 21.719 (vigente desde el 1 de
+          diciembre de 2026) de protección de datos personales.
         </div>
       )}
+
+      <p className="text-xs text-gray-500">
+        Fuentes: elaboración propia a partir de registros públicos del
+        Servicio de Impuestos Internos (SII) y de los Conservadores de Bienes
+        Raíces (CBR). Datos bajo licencia CC BY-NC 4.0.
+      </p>
 
       {/* Toolbar de filtros */}
       <section className="rounded-xl border border-gray-200 bg-white p-4">

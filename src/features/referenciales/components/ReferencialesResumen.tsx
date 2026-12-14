@@ -51,7 +51,9 @@ export default function ReferencialesResumen({ resumen, total }: Props) {
         {resumen?.minAnio != null && resumen.maxAnio != null
           ? ` (${resumen.minAnio}–${resumen.maxAnio})`
           : ''}
-        ; no cambian con los filtros del mapa.
+        ; no cambian con los filtros del mapa. La mediana UF/m² abarca todos
+        los destinos y varía mucho entre ellos (casas, terrenos agrícolas,
+        estacionamientos).
       </p>
 
       {top.length > 0 && (

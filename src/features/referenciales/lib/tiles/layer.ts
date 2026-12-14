@@ -119,7 +119,7 @@ function decodificar(data: ArrayBuffer, z: number, x: number, y: number): Tesela
         const pares = parsePares(props.pares as string);
         if (pares) {
           // `paresf` es opcional: si falta o viene mal formado, el filtro de fuente bajo z12 se avisa como inexacto.
-          const paresf = typeof props.paresf === 'string' ? parseParesF(props.paresf) : null;
+          const paresf = typeof props.paresf === 'string' ? parseParesF(props.paresf, props.n as number) : null;
           out.grupos.push({ ...pos, comuna: props.comuna as string, n: props.n as number, pares, ...(paresf && { paresf }) });
         }
         continue;

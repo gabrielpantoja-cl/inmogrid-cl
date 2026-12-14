@@ -113,17 +113,26 @@ export function parsePares(raw: string): Par[] | null {
  * Mismo criterio que `parsePares`: un trozo mal formado invalida todo el atributo
  * (y el mapa cae a ignorar la fuente bajo z12, con aviso).
  */
-export function parseParesF(raw: string): ParFuente[] | null {
+export function parseParesF(raw: string, nGrupo?: number): ParFuente[] | null {
   if (raw === '') return [];
   const out: ParFuente[] = [];
+  const vistos = new Set<string>();
+  let suma = 0;
   for (const trozo of raw.split(',')) {
     const i = trozo.indexOf(':');
     const f = trozo.slice(0, i);
     if (i < 0 || (f !== 'c' && f !== 's')) return null;
     const par = parsePares(trozo.slice(i + 1));
     if (!par || par.length !== 1) return null;
+    // Trozo repetido (misma fuente, destino y año): el validador del SIG lo rechaza.
+    const clave = trozo.slice(0, trozo.lastIndexOf(':'));
+    if (vistos.has(clave)) return null;
+    vistos.add(clave);
+    suma += par[0].n;
     out.push({ ...par[0], fuente: f });
   }
+  // La suma de los pares debe calzar con el total del grupo.
+  if (nGrupo !== undefined && suma !== nGrupo) return null;
   return out;
 }
 

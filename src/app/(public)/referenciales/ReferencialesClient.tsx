@@ -88,11 +88,13 @@ export default function ReferencialesClient({ isAuthenticated }: Props) {
       />
 
       <footer className="mt-4 border-t border-gray-200 pt-6 text-xs text-gray-500">
-        Fuentes: Conservadores de Bienes Raíces (CBR) de Chile. Datos
-        procesados y actualizados periódicamente. La información es
-        referencial y no garantiza exactitud — consulta a un profesional
-        para decisiones de inversión. Cumplimiento Ley 19.628 sobre
-        protección de datos personales.
+        Fuentes: elaboración propia a partir de registros públicos del
+        Servicio de Impuestos Internos (SII) y de los Conservadores de
+        Bienes Raíces (CBR). Datos bajo licencia CC BY-NC 4.0. La
+        información es referencial y no garantiza exactitud — consulta a un
+        profesional para decisiones de inversión. Tratamiento conforme a la
+        Ley 19.628 y a la Ley 21.719 (vigente desde el 1 de diciembre de
+        2026) sobre protección de datos personales.
       </footer>
 
       {showContributeModal && (

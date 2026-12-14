@@ -85,6 +85,14 @@ describe('paresf (filtro de fuente exacto bajo z12)', () => {
     expect(parseParesF('c:H:2024')).toBeNull();
     expect(parseParesF('c:H:2024:0')).toBeNull();
   });
+  it('rechaza fuente en mayúscula, trozo repetido y suma distinta de n', () => {
+    expect(parseParesF('C:H:2024:1')).toBeNull();
+    expect(parseParesF('S::2025:3')).toBeNull();
+    expect(parseParesF('c:H:2024:5,c:H:2024:2')).toBeNull();
+    expect(parseParesF('c:H:2024:5,s:H:2024:2', 7)).toHaveLength(2);
+    expect(parseParesF('c:H:2024:5,s:H:2024:2', 8)).toBeNull();
+    expect(parseParesF('c:H:2024:5,s:H:2024:2')).toHaveLength(2);
+  });
   const g: GrupoPrecalculado = {
     comuna: 'Valdivia', n: 15,
     pares: [{ destino: 'H', anio: 2024, n: 12 }, { destino: null, anio: 2025, n: 3 }],
