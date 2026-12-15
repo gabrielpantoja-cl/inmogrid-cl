@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowTrendingUpIcon, ArrowTrendingDownIcon, MinusIcon } from '@heroicons/react/24/solid';
 
 type UfPoint = { fecha: string; valor: number };
@@ -16,9 +16,39 @@ const formatCLP = (value: number) =>
   new Intl.NumberFormat('es-CL', {
     style: 'currency',
     currency: 'CLP',
-    minimumFractionDigits: 0,
+    // Siempre 2 decimales: con mínimo 0 el texto pasaba de "$1.234" a
+    // "$1.234,5" a "$1.234,56" durante el count-up y cambiaba de ancho.
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
+
+/**
+ * Plantilla con el mismo número de caracteres que un valor UF típico
+ * ("$39.730,12"). Con `tabular-nums` todos los dígitos miden lo mismo,
+ * así que el esqueleto de carga ocupa el mismo ancho que el valor real.
+ */
+const UF_WIDTH_TEMPLATE = '$00.000,00';
+
+/** Ancho/alto del sparkline compacto; el esqueleto reserva el mismo espacio. */
+const SPARK_W = 60;
+const SPARK_H = 20;
+
+/**
+ * Casilla de ancho fijo para el número. El texto "fantasma" invisible fija
+ * el ancho al del valor final; el valor animado se pinta encima, alineado a
+ * la derecha. Así el count-up (que parte en $0,00) no cambia el ancho del
+ * widget y no desplaza el buscador del centro del header.
+ */
+function NumberSlot({ reserve, children }: { reserve: string; children?: ReactNode }) {
+  return (
+    <span className="inline-grid text-sm font-semibold tabular-nums text-gray-900">
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-nowrap">
+        {reserve}
+      </span>
+      <span className="col-start-1 row-start-1 whitespace-nowrap text-right">{children}</span>
+    </span>
+  );
+}
 
 const formatDateShort = (iso: string) =>
   new Date(iso).toLocaleDateString('es-CL', { day: '2-digit', month: '2-digit' });
@@ -38,6 +68,16 @@ function useCountUp(target: number, durationMs = 800) {
     const delta = target - start;
     if (delta === 0) return;
 
+    // Respeta "reducir movimiento" del sistema: muestra el valor final directo.
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      previousRef.current = target;
+      setValue(target);
+      return;
+    }
+
     let rafId: number;
     const t0 = performance.now();
     const tick = (now: number) => {
@@ -55,10 +95,13 @@ function useCountUp(target: number, durationMs = 800) {
 }
 
 function Sparkline({ points, color }: { points: UfPoint[]; color: string }) {
-  if (points.length < 2) return null;
+  // Sin serie suficiente se reserva el hueco igual, para no cambiar el ancho.
+  if (points.length < 2) {
+    return <span aria-hidden="true" style={{ width: SPARK_W, height: SPARK_H }} />;
+  }
 
-  const width = 60;
-  const height = 20;
+  const width = SPARK_W;
+  const height = SPARK_H;
   const values = points.map((p) => p.valor);
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -136,9 +179,19 @@ export function UfWidget() {
 
   if (error) return null;
   if (!data) {
+    // Esqueleto con la misma estructura y medidas que el botón final
+    // (etiqueta, número, sparkline, ícono), para que al llegar el dato el
+    // widget no cambie de ancho y el buscador no salte.
     return (
-      <div className="hidden lg:flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 h-8 w-32 animate-pulse">
-        <div className="h-3 w-full bg-gray-200 rounded" />
+      <div className="hidden lg:block" aria-hidden="true">
+        <div className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 animate-pulse">
+          <span className="text-[10px] font-bold tracking-wider text-gray-300 uppercase">UF</span>
+          <NumberSlot reserve={UF_WIDTH_TEMPLATE}>
+            <span className="inline-block h-3 w-full rounded bg-gray-200 align-middle" />
+          </NumberSlot>
+          <span className="rounded bg-gray-100" style={{ width: SPARK_W, height: SPARK_H }} />
+          <span className="w-3.5 h-3.5 shrink-0 rounded-full bg-gray-100" />
+        </div>
       </div>
     );
   }
@@ -163,11 +216,9 @@ export function UfWidget() {
         className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 px-3 py-1.5 transition-colors"
       >
         <span className="text-[10px] font-bold tracking-wider text-gray-500 uppercase">UF</span>
-        <span className="text-sm font-semibold tabular-nums text-gray-900">
-          {formatCLP(animatedValue)}
-        </span>
-        {data.serie.length >= 2 && <Sparkline points={data.serie} color={trendColor} />}
-        <TrendIcon className="w-3.5 h-3.5" style={{ color: trendColor }} />
+        <NumberSlot reserve={formatCLP(data.valor)}>{formatCLP(animatedValue)}</NumberSlot>
+        <Sparkline points={data.serie} color={trendColor} />
+        <TrendIcon className="w-3.5 h-3.5 shrink-0" style={{ color: trendColor }} />
       </button>
 
       {tooltipOpen && (
