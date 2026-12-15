@@ -94,6 +94,13 @@ body {
   scroll-behavior: smooth;
 }
 
+/* Reserva siempre el espacio de la barra de scroll vertical. Sin esto, al
+   cargar el feed la página pasa de no tener scroll a tenerlo, el viewport se
+   angosta 8px y todo lo centrado (el buscador del header) se corre 4px. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   /* Defensa contra desborde horizontal sin romper sticky. `clip` se comporta
      como `hidden` para overflow pero no establece nuevo scrolling context. */

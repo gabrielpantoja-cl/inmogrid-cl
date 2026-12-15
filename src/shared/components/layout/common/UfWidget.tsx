@@ -24,8 +24,8 @@ const formatCLP = (value: number) =>
 
 /**
  * Plantilla con el mismo número de caracteres que un valor UF típico
- * ("$39.730,12"). Con `tabular-nums` todos los dígitos miden lo mismo,
- * así que el esqueleto de carga ocupa el mismo ancho que el valor real.
+ * ("$39.730,12"). Con `FixedDigits` cada dígito ocupa lo mismo, así que el
+ * esqueleto de carga mide exactamente lo mismo que el valor real.
  */
 const UF_WIDTH_TEMPLATE = '$00.000,00';
 
@@ -34,16 +34,44 @@ const SPARK_W = 60;
 const SPARK_H = 20;
 
 /**
+ * Ancho de la casilla de cada dígito. La Poppins que entrega Google Fonts
+ * viene recortada y sin la función `tnum`, así que `tabular-nums` no tiene
+ * efecto: en Poppins SemiBold el "1" mide 0,36em y el "4" 0,66em. Durante el
+ * count-up un valor intermedio podía quedar más ancho que el final y empujar
+ * el buscador. Cada dígito va en una casilla de 0,67em (el más ancho de
+ * Poppins es 0,661em), con lo que el ancho depende solo de cuántos
+ * caracteres tiene el número, no de cuáles son, y tampoco cambia con la
+ * fuente de respaldo mientras Poppins carga.
+ */
+const DIGIT_SLOT = '0.67em';
+
+function FixedDigits({ text }: { text: string }) {
+  return (
+    <>
+      {Array.from(text).map((ch, i) =>
+        ch >= '0' && ch <= '9' ? (
+          <span key={i} className="inline-block text-center" style={{ width: DIGIT_SLOT }}>
+            {ch}
+          </span>
+        ) : (
+          <span key={i}>{ch}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+/**
  * Casilla de ancho fijo para el número. El texto "fantasma" invisible fija
  * el ancho al del valor final; el valor animado se pinta encima, alineado a
- * la derecha. Así el count-up (que parte en $0,00) no cambia el ancho del
- * widget y no desplaza el buscador del centro del header.
+ * la derecha. Como el count-up nunca tiene más caracteres que el valor final
+ * y cada dígito mide lo mismo, el widget no cambia de ancho mientras anima.
  */
 function NumberSlot({ reserve, children }: { reserve: string; children?: ReactNode }) {
   return (
-    <span className="inline-grid text-sm font-semibold tabular-nums text-gray-900">
+    <span className="inline-grid text-sm font-semibold text-gray-900">
       <span aria-hidden="true" className="invisible col-start-1 row-start-1 whitespace-nowrap">
-        {reserve}
+        <FixedDigits text={reserve} />
       </span>
       <span className="col-start-1 row-start-1 whitespace-nowrap text-right">{children}</span>
     </span>
@@ -216,7 +244,9 @@ export function UfWidget() {
         className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 px-3 py-1.5 transition-colors"
       >
         <span className="text-[10px] font-bold tracking-wider text-gray-500 uppercase">UF</span>
-        <NumberSlot reserve={formatCLP(data.valor)}>{formatCLP(animatedValue)}</NumberSlot>
+        <NumberSlot reserve={formatCLP(data.valor)}>
+          <FixedDigits text={formatCLP(animatedValue)} />
+        </NumberSlot>
         <Sparkline points={data.serie} color={trendColor} />
         <TrendIcon className="w-3.5 h-3.5 shrink-0" style={{ color: trendColor }} />
       </button>

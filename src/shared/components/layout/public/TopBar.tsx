@@ -60,34 +60,44 @@ export function TopBar() {
   return (
     <>
       <header className="sticky top-[var(--banner-h)] z-40 border-b border-gray-200 bg-white/90 backdrop-blur">
-        <div className="flex items-center gap-3 md:gap-6 px-3 md:px-6 h-14">
-          <button
-            type="button"
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-gray-700 hover:bg-gray-100"
-            aria-label="Abrir menú"
-            onClick={() => setDrawerOpen(true)}
-          >
-            <Bars3Icon className="w-5 h-5" />
-          </button>
+        {/* Grilla de 3 columnas desde sm: logo | buscador | acciones.
+            Las columnas laterales reservan un ancho mínimo que cabe el
+            estado más ancho de cada una (admin: UF + "Publicar ▾" + avatar),
+            así lo que cambia al cargar (esqueleto de la UF, conteo de la UF,
+            placeholder de sesión que se vuelve avatar o botón, cambio de la
+            fuente de respaldo a Poppins) ocurre dentro de su columna y el
+            buscador queda quieto. `max-content` solo agranda una columna si
+            algo no cupiera, para que nunca se monte sobre el buscador.
+            En mobile (<sm) el buscador vive en el drawer y queda el flex. */}
+        <div className="flex items-center gap-3 md:gap-6 px-3 md:px-6 h-14 sm:grid sm:grid-cols-[minmax(10rem,max-content)_minmax(0,1fr)_minmax(13rem,max-content)] md:grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)_minmax(13rem,max-content)] lg:grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)_minmax(28rem,max-content)]">
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-gray-700 hover:bg-gray-100"
+              aria-label="Abrir menú"
+              onClick={() => setDrawerOpen(true)}
+            >
+              <Bars3Icon className="w-5 h-5" />
+            </button>
 
-          <Link
-            href="/"
-            className="text-xl font-black tracking-tight text-gray-900 shrink-0"
-          >
-            inmo<span className="text-primary">grid</span>
-          </Link>
+            <Link
+              href="/"
+              className="text-xl font-black tracking-tight text-gray-900 shrink-0"
+            >
+              inmo<span className="text-primary">grid</span>
+            </Link>
+          </div>
 
           {/* Search oculto en mobile — el flex-1 empujaba el avatar /
               botón de login fuera del viewport. En <sm el search vive
-              dentro del drawer lateral (ver abajo); en >=sm ocupa el
-              centro del header como siempre. */}
-          <div className="flex-1 hidden sm:flex justify-center min-w-0">
+              dentro del drawer lateral (ver abajo); en >=sm ocupa la
+              columna central del header. */}
+          <div className="hidden sm:flex justify-center min-w-0">
             <SearchBar />
           </div>
           <div className="flex-1 sm:hidden" aria-hidden />
 
-
-          <div className="flex items-center gap-2 md:gap-3 shrink-0">
+          <div className="flex items-center justify-end gap-2 md:gap-3 shrink-0">
             <UfWidget />
 
             {isAuthenticated && !isAdmin && (
