@@ -62,7 +62,7 @@ export default function AppraisalForm({ onSubmit, isLoading }: Props) {
           onChange={(e) => set('direccion', e.target.value || undefined)}
         />
         <p className="text-xs text-muted-foreground">
-          Permite buscar comparables más cercanos geográficamente. Sin dirección se usa toda la comuna.
+          Con una dirección exacta se comparan las ventas más cercanas (hasta 5 km). Sin dirección se usa toda la comuna y la estimación es menos precisa.
         </p>
       </div>
 
@@ -105,7 +105,6 @@ export default function AppraisalForm({ onSubmit, isLoading }: Props) {
           <div className="space-y-1.5">
             <Label htmlFor="sup-construida">
               Superficie construida (m²)
-              {isMixto && <span className="ml-1 text-muted-foreground">(opcional si es casa)</span>}
             </Label>
             <Input
               id="sup-construida"
@@ -119,6 +118,12 @@ export default function AppraisalForm({ onSubmit, isLoading }: Props) {
               }
             />
           </div>
+        )}
+        {isMixto && (
+          <p className="text-xs text-muted-foreground sm:col-span-2">
+            Casa: indica terreno y construida. Departamento: sólo la construida. Sitio sin construir:
+            sólo el terreno. Así se compara sólo con ventas del mismo tipo.
+          </p>
         )}
       </div>
 

@@ -415,90 +415,121 @@ export type ComparableRow = {
   rol: string | null;
   fojas: string | null;
   numero: number | null;
+  /** Distancia al punto buscado (km). Sólo en búsquedas por radio. */
+  distanciaKm: number | null;
 };
 
 /**
- * Query referenciales de Neon para alimentar el motor de tasación.
- * Solo retorna registros con split de superficie y montoUf disponibles.
- * Radio de superficie: ±50% del valor de referencia del sujeto.
- * Ventana temporal: últimos 24 meses.
+ * Ventas candidatas para el motor de tasación (src/features/tasacion).
+ *
+ * Dos modos:
+ *  - Por radio (`lat`/`lng`): ventas dentro de `radioKm`, ordenadas por
+ *    distancia. No se restringe a la comuna: una venta a 300 m al otro lado
+ *    del límite comunal es mejor comparable que una a 8 km en la misma comuna.
+ *    Usa el índice GiST de `geom` con un bounding box.
+ *  - Por comuna (sin coordenadas): ventas de la comuna, las más recientes.
+ *
+ * El filtro de superficie es amplio (1/3 a 3 veces) porque el motor homologa
+ * por tamaño y pondera por parecido; aquí sólo se acota el volumen.
+ * `segmento` separa casas (con terreno propio) de departamentos.
  */
 export async function queryComparables(params: {
   comuna: string;
   destino: string;
-  superficieRef: number;   // m² de referencia (terreno o construida)
+  /** Superficie del inmueble en la unidad de comparación (m²) */
+  superficieRef: number;
+  unidad: 'terreno' | 'construida';
+  segmento?: 'casa' | 'departamento' | null;
   anioDesde: number;
   limit?: number;
-  /** Coordenadas del inmueble a tasar para filtro de proximidad espacial (opcional) */
   lat?: number;
   lng?: number;
-  /** Radio de búsqueda en kilómetros (default 3) */
   radioKm?: number;
 }): Promise<ComparableRow[]> {
-  const { comuna, destino, superficieRef, anioDesde, limit = 100, lat, lng, radioKm = 3 } = params;
+  const {
+    comuna,
+    destino,
+    superficieRef,
+    unidad,
+    segmento = null,
+    anioDesde,
+    limit = 300,
+    lat,
+    lng,
+    radioKm = 5,
+  } = params;
 
-  const supMin = superficieRef * 0.5;
-  const supMax = superficieRef * 1.5;
-
-  // Bounding box para filtro de proximidad espacial (opcional)
+  const supMin = superficieRef / 3;
+  const supMax = superficieRef * 3;
   const hasCoords = lat != null && lng != null && Number.isFinite(lat) && Number.isFinite(lng);
-  let minLat: number | null = null;
-  let maxLat: number | null = null;
-  let minLng: number | null = null;
-  let maxLng: number | null = null;
-
-  if (hasCoords) {
-    const latRad = (lat! * Math.PI) / 180;
-    const deltaLat = radioKm / 111.32;
-    const deltaLng = radioKm / (111.32 * Math.cos(latRad));
-    minLat = lat! - deltaLat;
-    maxLat = lat! + deltaLat;
-    minLng = lng! - deltaLng;
-    maxLng = lng! + deltaLng;
-  }
 
   const sql = getNeonDb();
 
-  // Para destinos de terreno (W, A, B, F) filtramos por superficieTerreno.
-  // Para destinos horizontales (Z, L, O, C, I) y H (mixto) filtramos por la
-  // superficie disponible que corresponda. Como no sabemos cuál prevalece sin
-  // ver el record, filtramos ambas con OR y dejamos que el motor de cálculo
-  // decida cuál usar.
-  const rows = await sql`
-    SELECT
-      r.id,
-      r.anio,
-      r.fechaescritura,
-      r."superficieTerreno",
-      r."superficieConstruida",
-      r.destino,
-      r."montoUf",
-      r.monto::text AS monto,
-      r.predio,
-      r.rol,
-      r.fojas,
-      r.numero
-    FROM neon_mirror.referenciales r
-    WHERE LOWER(r.comuna) = LOWER(${comuna})
-      AND r.destino = ${destino}
-      AND r."montoUf" IS NOT NULL
-      AND r."montoUf" > 0
-      AND r.anio >= ${anioDesde}
-      AND (
-        (r."superficieTerreno" IS NOT NULL AND r."superficieTerreno" BETWEEN ${supMin} AND ${supMax})
-        OR
-        (r."superficieConstruida" IS NOT NULL AND r."superficieConstruida" BETWEEN ${supMin} AND ${supMax})
-      )
-      AND (
-        ${minLng}::float8 IS NULL
-        OR (
-          COALESCE(ST_X(r.geom), r.lng) BETWEEN ${minLng ?? null} AND ${maxLng ?? null}
-          AND COALESCE(ST_Y(r.geom), r.lat) BETWEEN ${minLat ?? null} AND ${maxLat ?? null}
-        )
-      )
-    ORDER BY r.fechaescritura DESC
-    LIMIT ${limit}
+  const filtroSuperficie =
+    unidad === 'terreno'
+      ? sql`r."superficieTerreno" BETWEEN ${supMin} AND ${supMax}`
+      : sql`r."superficieConstruida" BETWEEN ${supMin} AND ${supMax}`;
+
+  const filtroSegmento =
+    segmento === 'casa'
+      ? sql`AND r."superficieTerreno" > 0 AND r."superficieConstruida" > 0`
+      : segmento === 'departamento'
+        ? sql`AND (r."superficieTerreno" IS NULL OR r."superficieTerreno" <= 0)`
+        : sql``;
+
+  const columnas = sql`
+    r.id,
+    r.anio,
+    r.fechaescritura,
+    r."superficieTerreno",
+    r."superficieConstruida",
+    r.destino,
+    r."montoUf",
+    r.monto::text AS monto,
+    r.predio,
+    r.rol,
+    r.fojas,
+    r.numero
   `;
+
+  let rows;
+  if (hasCoords) {
+    const latRad = (lat! * Math.PI) / 180;
+    const dLat = radioKm / 111.32;
+    const dLng = radioKm / (111.32 * Math.max(0.1, Math.cos(latRad)));
+    rows = await sql`
+      SELECT * FROM (
+        SELECT
+          ${columnas},
+          ST_DistanceSphere(r.geom, ST_SetSRID(ST_MakePoint(${lng!}::float8, ${lat!}::float8), 4326)) / 1000.0 AS distancia_km
+        FROM neon_mirror.referenciales r
+        WHERE r.geom && ST_MakeEnvelope(
+            ${lng! - dLng}::float8, ${lat! - dLat}::float8,
+            ${lng! + dLng}::float8, ${lat! + dLat}::float8, 4326)
+          AND r.destino = ${destino}
+          AND r."montoUf" > 0
+          AND r.anio >= ${anioDesde}
+          AND ${filtroSuperficie}
+          ${filtroSegmento}
+      ) c
+      WHERE c.distancia_km <= ${radioKm}
+      ORDER BY c.distancia_km
+      LIMIT ${limit}
+    `;
+  } else {
+    rows = await sql`
+      SELECT ${columnas}, NULL::float8 AS distancia_km
+      FROM neon_mirror.referenciales r
+      WHERE LOWER(r.comuna) = LOWER(${comuna})
+        AND r.destino = ${destino}
+        AND r."montoUf" > 0
+        AND r.anio >= ${anioDesde}
+        AND ${filtroSuperficie}
+        ${filtroSegmento}
+      ORDER BY r.fechaescritura DESC
+      LIMIT ${limit}
+    `;
+  }
 
   return rows.map((r) => ({
     id: r.id as string,
@@ -513,6 +544,7 @@ export async function queryComparables(params: {
     rol: r.rol as string | null,
     fojas: r.fojas as string | null,
     numero: r.numero as number | null,
+    distanciaKm: r.distancia_km == null ? null : Number(r.distancia_km),
   }));
 }
 

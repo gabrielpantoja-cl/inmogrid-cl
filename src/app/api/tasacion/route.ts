@@ -2,24 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getUser } from '@/shared/lib/supabase/auth';
 import prisma from '@/shared/lib/prisma';
-import { queryComparables } from '@/shared/lib/queries/referenciales';
-import { calcularTasacion } from '@/features/tasacion/lib/calculator';
-
-async function geocodeChile(query: string): Promise<{ lat: number; lng: number } | null> {
-  try {
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=cl&limit=1&accept-language=es`;
-    const res = await fetch(url, {
-      headers: { 'User-Agent': 'inmogrid.cl/1.0 (tasacion)' },
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data || data.length === 0) return null;
-    return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
-  } catch {
-    return null;
-  }
-}
+import { tasarInmueble } from '@/features/tasacion/lib/servicio';
+import { definirSegmento } from '@/features/tasacion/lib/calculator';
 
 const AppraisalInputSchema = z.object({
   comuna: z.string().min(2).max(100),
@@ -81,48 +65,18 @@ export async function POST(request: NextRequest) {
     }
 
     const input = parsed.data;
-    const superficieRef = input.superficieTerreno ?? input.superficieConstruida;
-    if (!superficieRef) {
+    if (!definirSegmento(input)) {
       return NextResponse.json(
-        { error: 'Debe indicar al menos una superficie (terreno o construida)' },
+        { error: 'Falta la superficie necesaria para este tipo de propiedad' },
         { status: 400 }
       );
     }
 
-    const anioDesde = new Date().getFullYear() - 2;
-
-    // Geocodificar: dirección específica si se proporcionó, sino comuna como fallback.
-    let geocodeLat: number | undefined;
-    let geocodeLng: number | undefined;
-    let geocodeOk = false;
-
-    const geoQuery = input.direccion
-      ? `${input.direccion}, ${input.comuna}, Chile`
-      : `${input.comuna}, Chile`;
-
-    const coords = await geocodeChile(geoQuery);
-    if (coords) {
-      geocodeLat = coords.lat;
-      geocodeLng = coords.lng;
-      geocodeOk = true;
-    }
-
-    const comparables = await queryComparables({
-      comuna: input.comuna,
-      destino: input.destino,
-      superficieRef,
-      anioDesde,
-      ...(geocodeOk && { lat: geocodeLat, lng: geocodeLng, radioKm: 3 }),
-    });
-
-    const resultado = calcularTasacion(input, comparables);
+    const { resultado, comparablesEncontrados } = await tasarInmueble(input);
 
     if (!resultado) {
       return NextResponse.json(
-        {
-          error: 'Sin comparables suficientes',
-          comparablesEncontrados: comparables.length,
-        },
+        { error: 'Sin comparables suficientes', comparablesEncontrados },
         { status: 422 }
       );
     }

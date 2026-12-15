@@ -46,6 +46,21 @@ const CONFIANZA_LABELS: Record<string, string> = {
   bajo: 'Confianza baja',
 };
 
+const SEGMENTO_LABELS: Record<string, string> = {
+  casa: 'casas',
+  departamento: 'departamentos',
+  habitacional_terreno: 'sitios habitacionales',
+  terreno_urbano: 'terrenos urbanos',
+  rural: 'predios rurales',
+  comercial_oficina: 'locales y oficinas',
+  estacionamiento_bodega: 'estacionamientos y bodegas',
+  industrial: 'inmuebles industriales',
+};
+
+function formatPct(v: number, decimales = 0): string {
+  return `${v > 0 ? '+' : ''}${v.toLocaleString('es-CL', { maximumFractionDigits: decimales })}%`;
+}
+
 export default function AppraisalResult({ resultado, input, geocode, onReset }: Props) {
   const confianzaClass = CONFIANZA_COLORS[resultado.nivelConfianza] ?? '';
   const hoy = new Date().toLocaleDateString('es-CL', {
@@ -78,7 +93,8 @@ export default function AppraisalResult({ resultado, input, geocode, onReset }: 
           <span
             className={`inline-flex items-center rounded border px-2.5 py-0.5 text-xs font-medium ${confianzaClass} no-print`}
           >
-            {CONFIANZA_LABELS[resultado.nivelConfianza]} · {resultado.comparablesUsados} comparables
+            {CONFIANZA_LABELS[resultado.nivelConfianza]} ({resultado.puntajeConfianza}/100) ·{' '}
+            {resultado.comparablesUsados} comparables
           </span>
         </div>
       </header>
@@ -137,7 +153,7 @@ export default function AppraisalResult({ resultado, input, geocode, onReset }: 
             {formatUf(resultado.valorEstimadoUf)} UF
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Rango de mercado:{' '}
+            Rango probable:{' '}
             <span className="font-medium text-foreground">{formatUf(resultado.valorMinUf)}</span>
             {' – '}
             <span className="font-medium text-foreground">{formatUf(resultado.valorMaxUf)}</span> UF
@@ -149,12 +165,42 @@ export default function AppraisalResult({ resultado, input, geocode, onReset }: 
         </div>
       </section>
 
+      {/* ── Confianza ── */}
+      {resultado.motivosConfianza?.length > 0 && (
+        <section>
+          <h2 className="text-sm font-semibold mb-2">
+            Qué tan confiable es esta estimación ({resultado.puntajeConfianza}/100)
+          </h2>
+          <ul className="space-y-1 text-sm">
+            {resultado.motivosConfianza.map((m) => (
+              <li key={m.texto} className="flex gap-2">
+                <span
+                  aria-hidden
+                  className={m.tipo === 'favorable' ? 'text-green-700' : 'text-amber-700'}
+                >
+                  {m.tipo === 'favorable' ? '✓' : '!'}
+                </span>
+                <span>{m.texto}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* ── Estadísticos ── */}
       <section>
         <h2 className="text-sm font-semibold mb-2">Indicadores de mercado</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat label="Mediana mercado" value={`${formatUfM2(resultado.medianaMercadoUfM2)} UF/m²`} />
-          <Stat label="UF/m² ajustado" value={`${formatUfM2(resultado.sujeto_ufM2)} UF/m²`} />
+          <Stat
+            label="Mediana de ventas"
+            value={`${formatUfM2(resultado.medianaMercadoUfM2)} UF/m²`}
+            note="Tal como se vendieron"
+          />
+          <Stat
+            label="Mediana homologada"
+            value={`${formatUfM2(resultado.medianaHomologadaUfM2)} UF/m²`}
+            note="Llevadas a tu superficie y a hoy"
+          />
           <Stat
             label="Factor edad/estado"
             value={`${(resultado.factorEdad * 100).toFixed(1)}%`}
@@ -172,6 +218,56 @@ export default function AppraisalResult({ resultado, input, geocode, onReset }: 
         </div>
       </section>
 
+      {/* ── Metodología ── */}
+      {resultado.metodologia && (
+        <section>
+          <h2 className="text-sm font-semibold mb-2">Cómo se calculó</h2>
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+            <li>
+              Se buscaron ventas de{' '}
+              {SEGMENTO_LABELS[resultado.metodologia.segmento] ?? 'inmuebles similares'}{' '}
+              {resultado.metodologia.modoBusqueda === 'radio'
+                ? 'cerca de la dirección indicada'
+                : `en toda la comuna de ${input.comuna}`}{' '}
+              en los últimos 4 años: {resultado.metodologia.candidatos} candidatas.
+            </li>
+            <li>
+              Se limpiaron los datos:{' '}
+              {resultado.metodologia.descartes.ventasEnBloque} unidades vendidas en bloque se contaron
+              como una sola venta, {resultado.metodologia.descartes.fueraDeRango} tenían una superficie
+              muy distinta, {resultado.metodologia.descartes.atipicos} tenían precios atípicos y{' '}
+              {resultado.metodologia.descartes.ajusteExcesivo} requerían ajustes demasiado grandes.
+            </li>
+            <li>
+              Cada venta se ajustó a tu inmueble: por tamaño (elasticidad{' '}
+              {resultado.metodologia.coeficientes.elasticidadSuperficie.toLocaleString('es-CL', {
+                maximumFractionDigits: 2,
+              })}
+              {resultado.metodologia.coeficientes.efectoTerreno != null &&
+                `, efecto del terreno ${resultado.metodologia.coeficientes.efectoTerreno.toLocaleString('es-CL', { maximumFractionDigits: 2 })}`}
+              ) y por fecha (tendencia de{' '}
+              {formatPct(resultado.metodologia.coeficientes.tendenciaAnualPct, 1)} al año),{' '}
+              {resultado.metodologia.coeficientes.estimadosConDatosLocales
+                ? 'con coeficientes estimados con las ventas de la zona'
+                : 'con coeficientes de referencia porque la zona tiene pocas ventas'}
+              .
+            </li>
+            <li>
+              Las ventas más cercanas, recientes y parecidas pesan más. El valor es la mediana
+              ponderada y el rango va del cuartil 25 al 75 (dispersión ±
+              {resultado.metodologia.dispersionPct.toLocaleString('es-CL', {
+                maximumFractionDigits: 0,
+              })}
+              %).
+            </li>
+            <li>
+              Por último se ajustó por la edad, el estado y la calidad que indicaste, sólo sobre la
+              parte construida.
+            </li>
+          </ol>
+        </section>
+      )}
+
       {/* ── Comparables ── */}
       {resultado.comparables?.length > 0 && (
         <section>
@@ -185,8 +281,9 @@ export default function AppraisalResult({ resultado, input, geocode, onReset }: 
       {/* ── Disclaimer ── */}
       <p className="rounded-md bg-muted px-4 py-3 text-xs text-muted-foreground">
         Estimación referencial basada en transacciones reales registradas en el Conservador de Bienes
-        Raíces de Chile. No reemplaza una tasación o peritaje profesional. Los valores en UF
-        corresponden a los montos de escritura de los últimos 24 meses.
+        Raíces de Chile. No reemplaza una tasación o peritaje profesional. Se usan montos de escritura
+        de hasta 4 años, ponderando más las ventas recientes y cercanas. No se muestran datos que
+        identifiquen a compradores, vendedores ni propiedades.
       </p>
 
       {/* ── Acciones (no visibles en impresión) ── */}
