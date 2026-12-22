@@ -11,30 +11,14 @@
 
 import { redirect } from 'next/navigation'
 import { createClient } from '@/shared/lib/supabase/server'
+import { SESSION_PROFILE_COLUMNS, type SessionProfile } from '@/shared/lib/supabase/profile-columns'
 import { type User } from '@supabase/supabase-js'
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
-export interface InmogridProfile {
-  id: string
-  username: string | null
-  full_name: string | null
-  avatar_url: string | null
-  role: string
-  bio: string | null
-  website: string | null
-  linkedin: string | null
-  profession: string | null
-  company: string | null
-  phone: string | null
-  region: string | null
-  commune: string | null
-  is_public_profile: boolean
-  created_at: string
-  updated_at: string
-}
+export type InmogridProfile = SessionProfile
 
 /**
  * Mínimo que considera "perfil profesional completo" para las vistas
@@ -88,7 +72,7 @@ export async function getProfile(userId: string): Promise<InmogridProfile | null
   const supabase = await createClient()
   const { data } = await supabase
     .from('profiles')
-    .select('*')
+    .select(SESSION_PROFILE_COLUMNS)
     .eq('id', userId)
     .single()
   return data ?? null

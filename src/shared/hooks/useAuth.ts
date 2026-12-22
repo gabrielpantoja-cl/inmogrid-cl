@@ -1,29 +1,13 @@
 'use client'
 
 import { createClient } from '@/shared/lib/supabase/client'
+import { SESSION_PROFILE_COLUMNS, type SessionProfile } from '@/shared/lib/supabase/profile-columns'
 import { type User } from '@supabase/supabase-js'
 import { useEffect, useState } from 'react'
 
-interface Profile {
-  id: string
-  username: string | null
-  full_name: string | null
-  avatar_url: string | null
-  role: string
-  bio: string | null
-  website: string | null
-  linkedin: string | null
-  profession: string | null
-  company: string | null
-  phone: string | null
-  region: string | null
-  commune: string | null
-  is_public_profile: boolean
-}
-
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null)
-  const [profile, setProfile] = useState<Profile | null>(null)
+  const [profile, setProfile] = useState<SessionProfile | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -53,7 +37,7 @@ export function useAuth() {
         try {
           const { data } = await supabase
             .from('profiles')
-            .select('*')
+            .select(SESSION_PROFILE_COLUMNS)
             .eq('id', currentUser.id)
             .single()
           if (mounted) setProfile(data ?? null)
