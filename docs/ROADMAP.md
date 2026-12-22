@@ -1,11 +1,40 @@
-# Roadmap de producto — UX/UI
+# Roadmap de producto — inmogrid.cl
 
-**Fecha del diagnóstico**: 2026-12-04
+**Diagnóstico original**: 2026-12-04 · **Última revisión**: 2026-12-22, contra el código (`3a6ee50`)
 **Contexto**: el dominio vence el 2027-04-09 y la encuesta `/encuesta` (cierra 2027-03-25) decide si se renueva. Este roadmap lista lo más débil y lo más feo del sitio hoy, ordenado por prioridad, para saber por dónde partir si la comunidad vota por continuar.
 
 **Método**: recorrido del sitio en producción (`www.inmogrid.cl`) con Playwright en desktop (1280 px) y móvil (390 px), en modo claro y oscuro, como visitante anónimo. Páginas revisadas: `/` (foro), `/foro/[slug]`, `/tasacion`, `/referenciales`, `/directorio`, `/eventos`. Cada punto incluye la evidencia, dónde está en el código y una propuesta de solución.
 
-Esfuerzo: **S** = menos de 2 h · **M** = medio día a 1 día · **L** = varios días.
+Esfuerzo: **S** = cambio acotado a pocos archivos · **M** = una sección o varias pantallas · **L** = atraviesa el sitio o agrega una función nueva.
+
+---
+
+## Estado al 2026-12-22
+
+| # | Ítem | Prioridad | Esfuerzo | Estado |
+|---|---|---|---|---|
+| 1, 2, 3, 5 | Errores visibles y promesas rotas | P0 | S | ✅ Hecho 2026-12-04 |
+| 4 | Contenido de prueba publicado | P0 | S | ⏸ Descartado |
+| — | Dependencias vulnerables y endurecimiento de la API | P0 | M | ✅ Hecho 2026-12-22: 0 avisos en producción |
+| 6 | Widget UF: número que "corre" | P1 | S | 🟡 Parcial: ya no mueve el buscador, pero sigue animando desde 0 |
+| 7 | Títulos duplicados o genéricos | P1 | S | ⬜ Pendiente |
+| 8 | Vista inicial del mapa | P1 | M | 🟡 Abre en Chile y con teselas; falta revisar los filtros en móvil |
+| 9 | Estadísticas que confunden | P1 | S | 🟡 El resumen del mapa ya usa medianas; revisar las vistas restantes |
+| 10 | Directorio desprolijo | P1 | S | ⬜ Pendiente |
+| 11 | Imágenes grandes en el feed | P1 | S | 🟡 Tope de 420 px; evaluar en pantalla |
+| 12 | Búsqueda en móvil | P1 | S | 🟡 Existe dentro del menú; falta el acceso directo |
+| 18 | Mapa sobre las teselas del SIG | P1 | L | ✅ Hecho 2026-12-14 |
+| **19** | **Modo oscuro con preferencia guardada** | **P1** | **L** | ⬜ [Plan listo](plan-modo-oscuro.md) |
+| 20 | Texto amarillo ilegible sobre blanco | P1 | S | ⬜ Pendiente, sale con la fase 0 del 19 |
+| 21 | Formato perdido en el foro y el blog | P1 | S | ⬜ Por confirmar en pantalla |
+| 13 | Portada que explique el sitio | P2 | M | ⬜ Pendiente |
+| 14 | Búsqueda global | P2 | M | ⬜ Pendiente |
+| 15 | Ritmo de contenido | P2 | continuo | 🟡 Un hilo nuevo el 2026-12-06 |
+| 16 | Medir antes de invertir | P2 | S | ⬜ Pendiente |
+| 17 | Páginas de referenciales por comuna | P2 | L | ⬜ Pendiente |
+| 22 | Red de seguridad: CI y pruebas | P2 | M | ⬜ Pendiente |
+
+El detalle original de cada ítem sigue abajo, con la evidencia del 2026-12-04.
 
 ---
 
@@ -74,6 +103,20 @@ Esfuerzo: **S** = menos de 2 h · **M** = medio día a 1 día · **L** = varios 
 - **Propuesta**: consumir el `.pmtiles` que ya publica el SIG en R2, con un filtro de Fuente, y dejar la API solo para la tabla, la ficha del admin y la tasación. Absorbe los puntos 8 y 9.
 - **Plan completo**: [plan-mapa-referenciales.md](plan-mapa-referenciales.md).
 
+### 19. Modo oscuro con preferencia guardada · L
+- **Pedido (2026-12-22)**: el sitio se siente demasiado blanco. Se quiere un modo oscuro que respete el amarillo de la marca y recuerde la última elección.
+- **Hallazgo**: la crema de la marca casi no se usa, porque `AppShell` pinta `bg-gray-50` y las tarjetas `bg-white`. Aclarar esto mejora el modo claro sin esperar al oscuro.
+- **Propuesta**: selector Claro / Oscuro / Sistema guardado en el navegador, paleta de marrones cálidos y despliegue en fases, para no repetir el modo a medias del ítem 1.
+- **Plan completo**: [plan-modo-oscuro.md](plan-modo-oscuro.md).
+
+### 20. Texto amarillo ilegible sobre blanco · S
+- **Evidencia**: `text-primary` (`#EFB810`) sobre blanco tiene un contraste de 1,8; WCAG AA pide 4,5. Afecta enlaces y menciones.
+- **Propuesta**: un token `link` más oscuro en modo claro (`#7A5A00`, contraste 6,4). El logo y los botones no cambian.
+
+### 21. Formato perdido en el foro y el blog · S
+- **Evidencia**: varios componentes usan `prose`, pero `@tailwindcss/typography` no está en `package.json` ni en `tailwind.config.ts`, así que esas clases no hacen nada. El blog se salva con `.markdown-content`; en el foro y el editor, las listas y títulos probablemente salen sin formato.
+- **Propuesta**: confirmarlo en pantalla y luego instalar el plugin o usar estilos propios. Conviene resolverlo antes del modo oscuro.
+
 ---
 
 ## P2 — Producto: que el sitio se explique solo
@@ -114,17 +157,37 @@ Esfuerzo: **S** = menos de 2 h · **M** = medio día a 1 día · **L** = varios 
   - Slug de la comuna normalizado, sin tildes y en minúsculas.
 - **Antes de construir**: revisar en Search Console qué búsquedas traen tráfico hoy (punto 16) para confirmar la demanda.
 
+### 22. Red de seguridad: CI y pruebas · M
+- **Evidencia**: el repo no tiene CI, Dependabot está desactivado y 3 pruebas de `__tests__/deployment/` fallan porque revisan un despliegue con Docker que ya no se usa.
+- **Propuesta**: borrar o actualizar esas pruebas, correr tipos, lint y pruebas en cada push, y activar Dependabot. Sumar capturas con Playwright, que además necesita el modo oscuro.
+
 ---
 
 ## P3 — Más adelante
 
-- **Modo oscuro completo** (si se quiere): tokens dark para todos los colores, toggle manual y `darkMode: 'class'` aplicado. Reemplaza el arreglo del punto 1.
 - **Sofia** (ADR-006, pausada): retomarla solo si los comentarios de la encuesta la piden.
 
 ---
 
-## Orden sugerido si la encuesta dice "Sí"
+## Orden sugerido
 
-1. **Semana 1 (P0 completo + 6, 7)**: todo es esfuerzo S y elimina lo que hoy se ve roto o abandonado.
-2. **Semana 2 (8, 9, 10, 11, 12)**: pulido de mapa, directorio y feed.
-3. **Después**: P2 guiado por Search Console y los comentarios de la encuesta.
+### Antes de que cierre la encuesta (2027-03-25)
+Lo que mejora el sitio para quien vota, sin apostar a que continúe:
+
+1. **Rápidos**: 7, 20, 21, 6 y 12.
+2. **Modo claro más cálido**: fase 0 del 19.
+3. **Medir** (16): Search Console y comentarios de la encuesta, para decidir con datos.
+4. **Base del modo oscuro**: fase 1 del 19, que no cambia lo visible.
+5. **Modo oscuro completo** (fases 2 a 4), si se decide no esperar el resultado.
+
+### Si la encuesta dice "Sí"
+1. Renovar el dominio antes del **2027-04-09**.
+2. Terminar el 19 si quedó pendiente, y cerrar 8, 9, 10 y 11.
+3. 22, para sostener el sitio con poco esfuerzo.
+4. 13 y 17: la portada y las páginas por comuna son la mayor apuesta de tráfico.
+5. 14 y 15, según lo que muestren los datos.
+
+### Si dice "No"
+1. No empezar nada de tamaño M o L.
+2. Avisar en el sitio con fecha clara y permitir que cada usuario se lleve su contenido.
+3. Decidir el destino de las herramientas con más visitas: el mapa y los datos ya viven en el SIG.
