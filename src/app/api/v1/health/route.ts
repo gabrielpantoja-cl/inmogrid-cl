@@ -81,10 +81,11 @@ async function testSupabase(): Promise<{
     await prisma.$queryRaw`SELECT 1 as test`;
     return { status: 'up', responseTime: Date.now() - start };
   } catch (err) {
+    console.error('[api/v1/health] database check failed:', err);
     return {
       status: 'down',
       responseTime: Date.now() - start,
-      error: err instanceof Error ? err.message : 'Unknown error',
+      error: 'Database unavailable',
     };
   }
 }

@@ -1,6 +1,19 @@
 // Helpers para generar JSON-LD structured data (schema.org).
-// Uso: <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(payload) }} />
+// Uso: <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(payload) }} />
 // Ver https://schema.org y https://developers.google.com/search/docs/appearance/structured-data
+
+/**
+ * Serializa JSON-LD para incrustarlo en un <script>. JSON.stringify no escapa
+ * `</script>`, así que un título o nombre de usuario podría inyectar HTML (XSS).
+ */
+export function serializeJsonLd(payload: unknown): string {
+  return JSON.stringify(payload)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
 
 const SITE_URL = 'https://inmogrid.cl';
 const SITE_NAME = 'inmogrid.cl';

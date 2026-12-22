@@ -104,7 +104,7 @@ export async function DELETE(request: NextRequest) {
       {
         success: false,
         message: 'Ocurrió un error al intentar eliminar tu cuenta. No se eliminó nada. Por favor, intenta de nuevo.',
-        error: error instanceof Error ? error.message : 'UNKNOWN_ERROR',
+        error: 'DELETE_FAILED',
       },
       { status: 500 }
     );

@@ -23,8 +23,7 @@ export async function GET() {
         status: 'error',
         timestamp: new Date().toISOString(),
         service: 'inmogrid.cl',
-        database: 'disconnected',
-        error: error instanceof Error ? error.message : 'Unknown error'
+        database: 'disconnected'
       },
       { status: 503 }
     )

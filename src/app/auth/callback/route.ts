@@ -1,5 +1,6 @@
 import { createClient } from '@/shared/lib/supabase/server'
 import { prisma } from '@/shared/lib/prisma'
+import { safeNextPath } from '@/shared/lib/safe-redirect'
 import { NextResponse } from 'next/server'
 
 /**
@@ -40,7 +41,7 @@ async function generateUniqueUsername(
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/'
+  const next = safeNextPath(searchParams.get('next'), origin)
 
   if (code) {
     const supabase = await createClient()
@@ -109,7 +110,7 @@ export async function GET(request: Request) {
             }),
             signal: ac.signal,
           })
-          console.log('[AUTH-CALLBACK] n8n login webhook status:', res.status, 'user:', data.user.email)
+          console.log('[AUTH-CALLBACK] n8n login webhook status:', res.status, 'user:', data.user.id)
         } catch (err) {
           console.error('[AUTH-CALLBACK] n8n login webhook failed:', err)
         } finally {

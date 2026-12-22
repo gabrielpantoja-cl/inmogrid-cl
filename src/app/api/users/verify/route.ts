@@ -1,21 +1,28 @@
 // app/api/users/verify/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/shared/lib/prisma';
+import { getUser } from '@/shared/lib/supabase/auth';
 
 export async function POST(req: NextRequest) {
-  const { username } = await req.json();
+  const user = await getUser();
+  if (!user?.id) {
+    return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
+  }
 
-  if (!username) {
+  const body = await req.json().catch(() => null);
+  const username: unknown = body?.username;
+
+  if (typeof username !== 'string' || !username) {
     return NextResponse.json({ error: 'Username is required' }, { status: 400 });
   }
 
   try {
     const profile = await prisma.profile.findUnique({
       where: { username },
-      select: { id: true, username: true, fullName: true },
+      select: { id: true, username: true, fullName: true, isPublicProfile: true },
     });
 
-    if (!profile) {
+    if (!profile?.isPublicProfile) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 

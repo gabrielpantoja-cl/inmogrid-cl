@@ -24,7 +24,7 @@ import {
 // conserva por si una ruta futura lo necesita específico.
 import VersionChecker from '@/shared/components/VersionChecker';
 import { PollModal, ShutdownBanner } from '@/features/poll';
-import { organizationJsonLd, websiteJsonLd } from '@/shared/lib/seo/jsonld';
+import { organizationJsonLd, websiteJsonLd, serializeJsonLd } from '@/shared/lib/seo/jsonld';
 
 // Configuración del Viewport
 // No limitamos zoom (userScalable) para cumplir WCAG 2.1 SC 1.4.4 y no
@@ -134,11 +134,11 @@ export default function RootLayout({
         {/* JSON-LD: Organization + WebSite (presente en todas las páginas) */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationJsonLd()) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd()) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd()) }}
         />
         {/* Google Analytics Consent Mode Script */}
         <script

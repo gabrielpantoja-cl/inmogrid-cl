@@ -4,6 +4,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/shared/lib/auth';
+import { errorResponse } from '@/shared/lib/api-error';
 import {
   updateComment,
   deleteComment,
@@ -75,8 +76,7 @@ export async function PATCH(
     return NextResponse.json({ success: true, comment: updated });
   } catch (error) {
     console.error('[API comments PATCH Error]:', error);
-    const message = error instanceof Error ? error.message : 'Error';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return errorResponse(error, 'Error al procesar la solicitud');
   }
 }
 
@@ -102,7 +102,6 @@ export async function DELETE(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('[API comments DELETE Error]:', error);
-    const message = error instanceof Error ? error.message : 'Error';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return errorResponse(error, 'Error al procesar la solicitud');
   }
 }

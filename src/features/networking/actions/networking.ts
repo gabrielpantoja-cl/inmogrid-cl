@@ -116,12 +116,12 @@ export async function sendConnectionRequest(
     console.error('Error en sendConnectionRequest:', error)
 
     if (error instanceof z.ZodError) {
-      return { success: false, error: error.errors[0].message }
+      return { success: false, error: error.issues[0].message }
     }
 
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Error al enviar solicitud',
+      error: 'Error al enviar solicitud',
     }
   }
 }
@@ -179,7 +179,7 @@ export async function handleConnectionAction(
     console.error('Error en handleConnectionAction:', error)
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Error al procesar acción',
+      error: 'Error al procesar acción',
     }
   }
 }
@@ -223,7 +223,7 @@ export async function removeConnection(formData: FormData): Promise<ActionRespon
     console.error('Error en removeConnection:', error)
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Error al eliminar conexión',
+      error: 'Error al eliminar conexión',
     }
   }
 }
@@ -283,7 +283,7 @@ export async function getUserConnections() {
     console.error('Error en getUserConnections:', error)
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Error al obtener conexiones',
+      error: 'Error al obtener conexiones',
       data: [],
     }
   }
@@ -319,7 +319,7 @@ export async function getPendingRequests() {
     console.error('Error en getPendingRequests:', error)
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Error al obtener solicitudes',
+      error: 'Error al obtener solicitudes',
       data: [],
     }
   }

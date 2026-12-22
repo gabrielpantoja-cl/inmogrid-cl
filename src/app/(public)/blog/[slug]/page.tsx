@@ -4,7 +4,7 @@ import Image from 'next/image';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { prisma } from '@/shared/lib/prisma';
-import { blogPostingJsonLd, breadcrumbJsonLd } from '@/shared/lib/seo/jsonld';
+import { blogPostingJsonLd, breadcrumbJsonLd, serializeJsonLd } from '@/shared/lib/seo/jsonld';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -105,11 +105,11 @@ export default async function BlogPostPage({ params }: Props) {
     <div className="bg-white">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(postingLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(postingLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
       />
       <div className="border-b border-gray-100 px-4 md:px-8">
         <div className="max-w-3xl mx-auto h-10 flex items-center gap-2 text-sm text-gray-500">

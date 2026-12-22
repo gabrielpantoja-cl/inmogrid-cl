@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
+
   // ============================================
   // PRODUCTION CONFIGURATION
   // ============================================
@@ -100,7 +102,8 @@ const nextConfig = {
     `;
 
     return [
-      // Headers para páginas HTML - cache corto
+      // Headers para páginas HTML. Sin Cache-Control: lo define Next por ruta. Un valor
+      // público aquí permitiría cachear en CDN páginas con datos de sesión.
       {
         source: '/:path*',
         has: [
@@ -111,10 +114,6 @@ const nextConfig = {
           },
         ],
         headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
-          },
           {
             key: 'Content-Security-Policy',
             value: cspHeader.replace(/\s{2,}/g, ' ').trim(),

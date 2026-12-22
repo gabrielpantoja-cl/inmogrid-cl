@@ -1,3 +1,4 @@
+import { UserInputError } from '@/shared/lib/api-error';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/shared/lib/prisma';
 import { generateSlug } from './slug';
@@ -227,7 +228,7 @@ export async function createThread(userId: string, input: CreateThreadInput) {
   const sanitized = sanitizeThreadHtml(input.contentHtml);
   const contentText = stripHtml(sanitized);
   if (!contentText || contentText.length < 2) {
-    throw new Error('El contenido no puede estar vacío');
+    throw new UserInputError('El contenido no puede estar vacío');
   }
 
   // Resolver @menciones → linkificar + notificar. No menciones a uno mismo.
@@ -286,7 +287,7 @@ export async function createComment(
   const sanitized = sanitizeThreadHtml(input.contentHtml);
   const contentText = stripHtml(sanitized);
   if (!contentText || contentText.length < 1) {
-    throw new Error('El comentario no puede estar vacío');
+    throw new UserInputError('El comentario no puede estar vacío');
   }
 
   const thread = await prisma.forumThread.findUnique({
@@ -530,7 +531,7 @@ export async function updateThread(threadId: string, input: UpdateThreadInput) {
     const contentHtml = sanitizeThreadHtml(input.contentHtml);
     const contentText = stripHtml(contentHtml);
     if (!contentText || contentText.length < 2) {
-      throw new Error('El contenido no puede estar vacío');
+      throw new UserInputError('El contenido no puede estar vacío');
     }
     data.contentHtml = contentHtml;
     data.contentText = contentText;
@@ -571,7 +572,7 @@ export async function updateComment(commentId: string, input: UpdateCommentInput
   const contentHtml = sanitizeThreadHtml(input.contentHtml);
   const contentText = stripHtml(contentHtml);
   if (!contentText || contentText.length < 1) {
-    throw new Error('El comentario no puede estar vacío');
+    throw new UserInputError('El comentario no puede estar vacío');
   }
   try {
     return await prisma.forumComment.update({

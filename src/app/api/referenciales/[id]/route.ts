@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getUser, getProfile, isAdminRole } from '@/shared/lib/supabase/auth';
 import { queryReferencialPII } from '@/shared/lib/queries/referenciales';
 
-const IdSchema = z.string().uuid();
+const IdSchema = z.guid();
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
 /**

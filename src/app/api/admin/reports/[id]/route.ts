@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { auth } from '@/shared/lib/auth';
+import { errorResponse } from '@/shared/lib/api-error';
 import { getProfile, isAdminRole } from '@/shared/lib/supabase/auth';
 import { updateReport } from '@/features/forum';
 
@@ -54,7 +55,6 @@ export async function PATCH(
     return NextResponse.json({ success: true, report: result.report });
   } catch (error) {
     console.error('[API admin/reports PATCH Error]:', error);
-    const message = error instanceof Error ? error.message : 'Error';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return errorResponse(error, 'Error al actualizar el reporte');
   }
 }

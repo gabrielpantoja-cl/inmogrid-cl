@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     console.error(`❌ Error revalidating path ${path}:`, err);
     return NextResponse.json(
-      { message: 'Error revalidating', error: String(err) },
+      { message: 'Error revalidating' },
       { status: 500 }
     );
   }

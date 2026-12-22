@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { getThreadBySlug, listCommentsByThread } from '@/features/forum';
 import { ThreadDetail } from '@/shared/components/forum/ThreadDetail';
 import { auth } from '@/shared/lib/auth';
-import { discussionForumPostingJsonLd, breadcrumbJsonLd } from '@/shared/lib/seo/jsonld';
+import { discussionForumPostingJsonLd, breadcrumbJsonLd, serializeJsonLd } from '@/shared/lib/seo/jsonld';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -122,11 +122,11 @@ export default async function ThreadPage({ params }: Props) {
     <div className="max-w-3xl mx-auto px-4 md:px-6 py-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(discussionLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(discussionLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
       />
       <ThreadDetail thread={serializable} comments={serializableComments} />
     </div>

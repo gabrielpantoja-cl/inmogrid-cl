@@ -82,12 +82,12 @@ export async function GET() {
         description: 'Todos los endpoints son públicos. No requieren autenticación.',
         apiKey: {
           header: 'X-API-Key',
-          description: 'Opcional. Aumenta el rate limit de 60 a 600 req/min.',
+          description: 'Opcional. Con una key emitida por inmogrid.cl, aumenta el rate limit de 60 a 600 req/min.',
         },
       },
       rateLimit: {
         anonymous: '60 requests/min (por IP)',
-        apiKey: '600 requests/min (con header X-API-Key)',
+        apiKey: '600 requests/min (con una X-API-Key válida)',
         headers: ['X-RateLimit-Limit', 'X-RateLimit-Remaining', 'X-RateLimit-Reset'],
         onExceeded: '429 Too Many Requests con header Retry-After',
       },

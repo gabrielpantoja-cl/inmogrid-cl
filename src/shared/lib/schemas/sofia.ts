@@ -18,7 +18,7 @@ export const SofiaDocumentInputSchema = z.object({
   title: z.string().min(1).max(200),
   content: z.string().min(1).max(10000),
   documentType: z.string().max(50).default('general'),
-  metadata: z.record(z.unknown()).default({}),
+  metadata: z.record(z.string(), z.unknown()).default({}),
 });
 
 export type SofiaDocumentInput = z.infer<typeof SofiaDocumentInputSchema>;

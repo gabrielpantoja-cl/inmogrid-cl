@@ -41,7 +41,7 @@ export async function POST() {
   if (error) {
     console.error('[sign-out-global] Supabase error:', error.message);
     return NextResponse.json(
-      { error: 'Error al cerrar sesiones', details: error.message },
+      { error: 'Error al cerrar sesiones' },
       { status: 500 }
     );
   }

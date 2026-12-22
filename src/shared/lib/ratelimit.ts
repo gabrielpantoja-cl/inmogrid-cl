@@ -7,7 +7,9 @@ import { NextRequest, NextResponse } from 'next/server';
  *
  * Tiers:
  * - Anonymous (by IP): 60 requests/minute
- * - API Key (X-API-Key header): 600 requests/minute
+ * - API Key (X-API-Key header): 600 requests/minute. Solo keys listadas en
+ *   API_V1_KEYS (separadas por coma); una key desconocida cuenta como anónima,
+ *   porque si no bastaría rotar el header para evadir el límite.
  *
  * Graceful degradation: if Redis is unavailable, requests pass through.
  */
@@ -157,6 +159,14 @@ export async function checkForumRateLimit(
   }
 }
 
+function isKnownApiKey(key: string): boolean {
+  return (process.env.API_V1_KEYS ?? '')
+    .split(',')
+    .map((k) => k.trim())
+    .filter(Boolean)
+    .includes(key);
+}
+
 export interface RateLimitResult {
   success: boolean;
   limit: number;
@@ -178,7 +188,7 @@ export async function checkRateLimit(
     const ip =
       request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '127.0.0.1';
 
-    if (apiKey && apiKeyLimiter) {
+    if (apiKey && apiKeyLimiter && isKnownApiKey(apiKey)) {
       const result = await apiKeyLimiter.limit(`apikey_${apiKey}`);
       return {
         success: result.success,

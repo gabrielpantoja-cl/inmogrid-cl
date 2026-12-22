@@ -49,9 +49,10 @@ async function testDatabaseConnection(): Promise<{
       responseTime,
     };
   } catch (error) {
+    console.error('[health] database check failed:', error);
     return {
       status: 'down',
-      error: error instanceof Error ? error.message : 'Unknown database error',
+      error: 'Database unavailable',
     };
   }
 }

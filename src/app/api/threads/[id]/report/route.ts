@@ -4,6 +4,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/shared/lib/auth';
+import { errorResponse } from '@/shared/lib/api-error';
 import { createForumReport, reportSchema } from '@/features/forum';
 import { checkForumRateLimit } from '@/shared/lib/ratelimit';
 
@@ -40,7 +41,6 @@ export async function POST(
     return NextResponse.json({ success: true, duplicate: result.duplicate });
   } catch (error) {
     console.error('[API threads/report POST Error]:', error);
-    const message = error instanceof Error ? error.message : 'Error';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return errorResponse(error, 'Error al enviar el reporte');
   }
 }

@@ -8,7 +8,7 @@ import { getUser } from '@/shared/lib/supabase/auth';
 import ProfileHero from '@/shared/components/layout/profile/ProfileHero';
 import ProfileBio from '@/shared/components/layout/profile/ProfileBio';
 import SocialLinks from '@/shared/components/layout/profile/SocialLinks';
-import { personJsonLd, breadcrumbJsonLd } from '@/shared/lib/seo/jsonld';
+import { personJsonLd, breadcrumbJsonLd, serializeJsonLd } from '@/shared/lib/seo/jsonld';
 import OwnerForumTabs from './OwnerForumTabs';
 
 type OwnerTab = 'hilos' | 'guardados' | 'likes';
@@ -104,11 +104,11 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     <div className="min-h-screen bg-gray-50">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(personLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
       />
       {/* Hero Section */}
       <ProfileHero

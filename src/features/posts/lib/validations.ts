@@ -13,7 +13,11 @@ export const createPostSchema = z.object({
   tags: z.array(z.string()).default([]),
 });
 
-export const updatePostSchema = createPostSchema.partial();
+// Zod 4 aplica los `.default()` aunque el campo sea opcional: sin redefinirlos,
+// un update parcial despublicaría el post y borraría sus tags.
+export const updatePostSchema = createPostSchema
+  .extend({ published: z.boolean(), tags: z.array(z.string()) })
+  .partial();
 
 export type CreatePostInput = z.infer<typeof createPostSchema>;
 export type UpdatePostInput = z.infer<typeof updatePostSchema>;

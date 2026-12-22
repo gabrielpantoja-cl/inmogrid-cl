@@ -16,6 +16,9 @@ const USERNAME_RESERVED = new Set([
   'inmogrid', 'root', 'www', 'mail', 'email',
 ]);
 
+// z.url() acepta esquemas como `javascript:`; estos campos terminan en un href.
+const httpUrl = z.url({ protocol: /^https?$/, error: 'Debe ser una URL válida' }).max(500);
+
 const profileUpdateSchema = z.object({
   username: z
     .string()
@@ -33,7 +36,7 @@ const profileUpdateSchema = z.object({
   tagline: z.string().max(100, 'El tagline no puede exceder 100 caracteres').nullable().optional(),
   // avatarUrl lo persiste el componente `AvatarUpload` después de subir la
   // imagen a Supabase Storage. Aceptamos null para permitir "sacar la foto".
-  avatarUrl: z.string().url('Debe ser una URL válida').max(500).nullable().optional(),
+  avatarUrl: httpUrl.nullable().optional(),
   profession: z.nativeEnum(ProfessionType).nullable().optional(),
   company: z.string().max(100).nullable().optional(),
   phone: z.string().max(20).nullable().optional(),
@@ -41,8 +44,8 @@ const profileUpdateSchema = z.object({
   region: z.string().max(100).nullable().optional(),
   commune: z.string().max(100).nullable().optional(),
   address: z.string().max(200).nullable().optional(),
-  website: z.string().url('Debe ser una URL válida').nullable().optional(),
-  linkedin: z.string().url('Debe ser una URL válida').nullable().optional(),
+  website: httpUrl.nullable().optional(),
+  linkedin: httpUrl.nullable().optional(),
   isPublicProfile: z.boolean().optional(),
   location: z.string().max(100).nullable().optional(),
   identityTags: z.array(z.string().max(50)).max(10, 'Máximo 10 tags').optional(),
@@ -110,7 +113,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json(
         {
           error: 'Datos inválidos',
-          details: validation.error.errors.map(err => ({
+          details: validation.error.issues.map(err => ({
             field: err.path.join('.'),
             message: err.message,
           })),
