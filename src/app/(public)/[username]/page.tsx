@@ -9,7 +9,10 @@ import ProfileHero from '@/shared/components/layout/profile/ProfileHero';
 import ProfileBio from '@/shared/components/layout/profile/ProfileBio';
 import SocialLinks from '@/shared/components/layout/profile/SocialLinks';
 import { personJsonLd, breadcrumbJsonLd, serializeJsonLd } from '@/shared/lib/seo/jsonld';
+import { professionLabel } from '@/shared/constants/professions';
+import { displayName as formatName } from '@/features/profiles/lib/directory';
 import OwnerForumTabs from './OwnerForumTabs';
+import { ProfileContact } from './ProfileContact';
 
 type OwnerTab = 'hilos' | 'guardados' | 'likes';
 
@@ -36,6 +39,8 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
       tagline: true,
       coverImageUrl: true,
       location: true,
+      commune: true,
+      region: true,
       identityTags: true,
       externalLinks: true,
       profession: true,
@@ -43,15 +48,29 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
       website: true,
       linkedin: true,
       isPublicProfile: true,
+      showContact: true,
       createdAt: true,
     },
   });
 
-  if (!profile || !profile.isPublicProfile) {
+  const isOwner = !!viewer && viewer.id === profile?.id;
+
+  if (!profile || (!profile.isPublicProfile && !isOwner)) {
     notFound();
   }
 
-  const isOwner = !!viewer && viewer.id === profile.id;
+  // Teléfono y email solo se consultan si hay permiso y sesión, para que
+  // nunca viajen en el HTML de un visitante anónimo.
+  const contact =
+    profile.showContact && viewer
+      ? await prisma.profile.findUnique({
+          where: { id: profile.id },
+          select: { phone: true, contactEmail: true },
+        })
+      : null;
+
+  const place = [profile.commune, profile.region].filter(Boolean).join(', ') || profile.location;
+  const heroName = formatName(profile.fullName || profile.username || 'Usuario');
   const activeTab: OwnerTab =
     rawTab === 'guardados' || rawTab === 'likes' ? rawTab : 'hilos';
 
@@ -87,9 +106,13 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
     fullName: profile.fullName,
     bio: profile.bio ?? profile.tagline,
     avatarUrl: profile.avatarUrl,
-    jobTitle: profile.profession,
+    jobTitle: professionLabel(profile.profession),
     worksFor: profile.company,
-    sameAs: [profile.website, profile.linkedin, ...externalLinksArray],
+    sameAs: [
+      profile.website,
+      profile.showContact ? profile.linkedin : null,
+      ...externalLinksArray,
+    ],
   });
 
   const breadcrumbLd = breadcrumbJsonLd([
@@ -110,9 +133,17 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
       />
+      {!profile.isPublicProfile && (
+        <div role="status" className="border-b border-primary/40 bg-primary/10 px-4 py-3 text-center text-sm text-gray-900">
+          Tu perfil está oculto: solo tú puedes ver esta página.{' '}
+          <Link href="/perfil#isPublicProfile" className="font-semibold underline">
+            Cambiar
+          </Link>
+        </div>
+      )}
       {/* Hero Section */}
       <ProfileHero
-        name={profile.fullName || profile.username || 'Usuario'}
+        name={heroName}
         username={profile.username}
         tagline={profile.tagline}
         image={profile.avatarUrl}
@@ -126,12 +157,20 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
         <div className="mb-8">
           <ProfileBio
             bio={profile.bio}
-            location={profile.location}
+            location={place}
             profession={profile.profession || undefined}
             company={profile.company}
             website={profile.website}
           />
         </div>
+
+        {profile.showContact && (
+          <ProfileContact
+            linkedin={profile.linkedin}
+            contact={contact}
+            loginHref={`/auth/login?next=${encodeURIComponent(`/${profile.username}`)}`}
+          />
+        )}
 
         {/* Social Links */}
         {profile.externalLinks && (
@@ -223,14 +262,15 @@ export async function generateMetadata({ params }: ProfilePageProps) {
       bio: true,
       tagline: true,
       avatarUrl: true,
+      isPublicProfile: true,
     },
   });
 
-  if (!profile) {
-    return { title: 'Perfil no encontrado' };
+  if (!profile || !profile.isPublicProfile) {
+    return { title: 'Perfil no disponible', robots: { index: false } };
   }
 
-  const displayName = profile.fullName || profile.username;
+  const displayName = formatName(profile.fullName || profile.username || username);
   const url = `https://inmogrid.cl/${profile.username}`;
   return {
     title: displayName,

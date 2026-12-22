@@ -21,6 +21,7 @@ function initialFormData(user: ProfileUser): ProfileFormData {
     website: user.website || '',
     linkedin: user.linkedin || '',
     isPublicProfile: user.isPublicProfile,
+    showContact: user.showContact,
   };
 }
 

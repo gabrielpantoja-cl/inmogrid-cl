@@ -7,6 +7,7 @@ import { AvatarUpload } from './AvatarUpload';
 import { BasicInfoSection } from './sections/BasicInfoSection';
 import { ProfessionalSection } from './sections/ProfessionalSection';
 import { SocialSection } from './sections/SocialSection';
+import { PrivacySection } from './sections/PrivacySection';
 import type { ProfileUser } from '../types';
 
 interface ProfileEditFormProps {
@@ -14,11 +15,8 @@ interface ProfileEditFormProps {
 }
 
 /**
- * Banner superior con URL pública del perfil. Modelo "linkedin-like"
- * (post 2026-04-29): cualquier perfil registrado es accesible vía URL
- * pública; lo que el usuario controla es qué campos rellena vs deja
- * vacíos (los vacíos no se muestran). El toggle global de visibilidad
- * fue removido junto con la página /cuenta/privacidad.
+ * Banner superior con la URL del perfil. La visibilidad se controla en
+ * `PrivacySection`; los campos vacíos no se muestran.
  */
 function ProfileUrlBanner({
   username,
@@ -129,6 +127,7 @@ export default function ProfileEditForm({ user }: ProfileEditFormProps) {
         <BasicInfoSection formData={formData} onChange={handleChange} />
         <ProfessionalSection formData={formData} onChange={handleChange} />
         <SocialSection formData={formData} onChange={handleChange} />
+        <PrivacySection formData={formData} onChange={handleChange} />
 
         <div className="flex items-center justify-between pt-4">
           <button

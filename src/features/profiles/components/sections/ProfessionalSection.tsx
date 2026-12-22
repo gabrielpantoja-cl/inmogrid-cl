@@ -62,8 +62,8 @@ export function ProfessionalSection({ formData, onChange }: Props) {
 
       <FormSection title="Contacto y ubicación">
         <p className="-mt-3 mb-4 text-xs text-gray-500">
-          Cualquier campo que dejes vacío no aparecerá en tu perfil público.
-          Tú decides qué compartir.
+          Tu comuna y región aparecen en tu perfil. El teléfono y el email, solo
+          si lo activas en la sección Privacidad. La dirección no se publica.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <TextField

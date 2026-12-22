@@ -47,6 +47,8 @@ model Profile {
   identityTags    String[]        @default([]) @map("identity_tags")
   externalLinks   Json?           @map("external_links")
   isPublicProfile Boolean         @default(true) @map("is_public_profile")
+  /// Permiso del usuario para mostrar LinkedIn, teléfono y email de contacto.
+  showContact     Boolean         @default(false) @map("show_contact")
   role            Role            @default(user)
   email           String?
   createdAt       DateTime        @default(now()) @map("created_at")

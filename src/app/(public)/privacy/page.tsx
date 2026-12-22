@@ -14,7 +14,8 @@ import remarkGfm from 'remark-gfm';
 import remarkHtml from 'remark-html';
 
 export default async function PrivacyPolicyPage() {
-  const currentDate = new Date().toLocaleDateString('es-CL');
+  // Fecha del último cambio de content.md; actualizarla junto con la versión.
+  const lastUpdated = '22-12-2026';
 
   // Leer archivo markdown colocado junto a la página dentro del route
   // group `(public)`. Next.js ejecuta `process.cwd()` desde la raíz del
@@ -36,7 +37,7 @@ export default async function PrivacyPolicyPage() {
   return (
     <main className="container mx-auto p-6 max-w-4xl">
       <div className="bg-card rounded-lg shadow-lg p-8">
-        <TimeStamp date={currentDate} />
+        <TimeStamp date={lastUpdated} />
 
         {/* Contenido principal */}
         <div 

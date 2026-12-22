@@ -1,6 +1,6 @@
 # Política de Privacidad
 
-**Versión:** 1.0
+**Versión:** 1.1
 
 ## 1. Responsable del tratamiento
 
@@ -29,6 +29,7 @@ Los datos que tú decides agregar voluntariamente:
 - Profesión (tasador, perito judicial, corredor, abogado inmobiliario, arquitecto, administrador, etc.)
 - Empresa u organización
 - Región y comuna de ejercicio profesional
+- Teléfono, correo de contacto y dirección de oficina (opcionales)
 - Sitio web, LinkedIn y otras redes (opcionales)
 - Imagen de portada (opcional)
 
@@ -47,7 +48,8 @@ Los datos que tú decides agregar voluntariamente:
 ## 3. Cómo usamos tus datos
 
 - Para gestionar tu cuenta, autenticación y perfil profesional.
-- Para mostrar tu perfil público si activas voluntariamente esa opción.
+- Para mostrar tu perfil público y listarte en el directorio profesional. Tu perfil es visible desde que te registras y puedes ocultarlo cuando quieras en **Editar perfil → Privacidad**. Tus publicaciones y comentarios siguen visibles con tu nombre.
+- Para mostrar tus datos de contacto solo si activas esa opción. Tu LinkedIn lo ve cualquier visitante; tu teléfono y tu correo de contacto, solo usuarios con sesión iniciada. Tu dirección no se publica.
 - Para el funcionamiento del sistema de conexiones entre profesionales del rubro inmobiliario.
 - Para ofrecer funcionalidades como el feed de publicaciones, el directorio profesional y el chat.
 - Para comunicarnos contigo sobre el servicio (avisos operativos, cambios importantes).

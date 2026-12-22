@@ -20,7 +20,7 @@ Esfuerzo: **S** = cambio acotado a pocos archivos · **M** = una sección o vari
 | 7 | Títulos duplicados o genéricos | P1 | S | ⬜ Pendiente |
 | 8 | Vista inicial del mapa | P1 | M | 🟡 Abre en Chile y con teselas; falta revisar los filtros en móvil |
 | 9 | Estadísticas que confunden | P1 | S | 🟡 El resumen del mapa ya usa medianas; revisar las vistas restantes |
-| 10 | Directorio desprolijo | P1 | S | ⬜ Pendiente |
+| 10 | Directorio desprolijo | P1 | S | ✅ 2026-12-22 |
 | 11 | Imágenes grandes en el feed | P1 | S | 🟡 Tope de 420 px; evaluar en pantalla |
 | 12 | Búsqueda en móvil | P1 | S | 🟡 Existe dentro del menú; falta el acceso directo |
 | 18 | Mapa sobre las teselas del SIG | P1 | L | ✅ Hecho 2026-12-14 |
@@ -86,9 +86,10 @@ El detalle original de cada ítem sigue abajo, con la evidencia del 2026-12-04.
 - **Evidencia**: "Sup. terreno prom. **30203 m²**" sin separador de miles y distorsionado por predios agrícolas. "Comunas con datos: **8**" sobre una muestra de 20.000 de 215.402 registros, sin explicar que la muestra no representa al país.
 - **Propuesta**: formatear con `toLocaleString('es-CL')`, mostrar la **mediana** de superficie (como ya se hace con el monto) y agregar una línea de cobertura honesta ("La muestra cubre principalmente Los Ríos y Aysén").
 
-### 10. Directorio desprolijo · S
+### 10. Directorio desprolijo · S · ✅ hecho 2026-12-22
 - **Evidencia**: nombres en mayúsculas ("NOMBRE APELLIDO"), tarjetas de altura dispareja (algunas sin profesión ni descripción) y una sección "Publicaciones del blog" que no pertenece a un directorio.
 - **Propuesta**: normalizar a capitalización de título solo para mostrar, tarjetas de altura fija con un placeholder ("Profesión no indicada") y sacar el blog de esta página.
+- **Hecho**: buscador y filtro por profesión, los perfiles más completos primero, sin blog. Cada persona puede ocultar su perfil y decidir si muestra su contacto (`/perfil`, sección Privacidad).
 
 ### 11. Imágenes del feed demasiado grandes · S
 - **Evidencia**: la imagen del primer hilo ocupa más de una pantalla en desktop dentro del feed, y el resto de los hilos queda fuera de vista.

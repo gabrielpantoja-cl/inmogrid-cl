@@ -30,6 +30,7 @@ export async function GET(
         website: true,
         linkedin: true,
         isPublicProfile: true,
+        showContact: true,
         createdAt: true,
       },
     });
@@ -48,9 +49,12 @@ export async function GET(
       );
     }
 
+    // LinkedIn es dato de contacto: solo sale con permiso de la persona
+    const { showContact, linkedin, ...publicProfile } = profile;
+
     return NextResponse.json({
       success: true,
-      profile,
+      profile: { ...publicProfile, linkedin: showContact ? linkedin : null },
     });
   } catch (error) {
     console.error('[API Public Profiles Error]:', error);

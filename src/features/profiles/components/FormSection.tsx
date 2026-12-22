@@ -155,3 +155,38 @@ export function SelectField({
     </div>
   );
 }
+
+interface CheckboxFieldProps {
+  id: string;
+  name: string;
+  label: string;
+  checked: boolean;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  hint?: string;
+}
+
+export function CheckboxField({ id, name, label, checked, onChange, hint }: CheckboxFieldProps) {
+  return (
+    <div className="flex items-start gap-3">
+      <input
+        type="checkbox"
+        id={id}
+        name={name}
+        checked={checked}
+        onChange={onChange}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300 accent-primary"
+      />
+      <div>
+        <label htmlFor={id} className="block text-sm font-medium text-gray-700">
+          {label}
+        </label>
+        {hint && (
+          <p id={`${id}-hint`} className="mt-1 text-xs text-gray-500">
+            {hint}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

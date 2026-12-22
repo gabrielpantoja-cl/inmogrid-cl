@@ -48,6 +48,7 @@ export default async function ProfileEditPage({
       website: true,
       linkedin: true,
       isPublicProfile: true,
+      showContact: true,
       externalLinks: true,
       createdAt: true,
     },
@@ -85,7 +86,9 @@ export default async function ProfileEditPage({
           <p className="mt-1">
             Te generamos un <strong>username</strong> y tomamos tu nombre y foto
             desde Google. Revisa los datos abajo, agrega tu profesión y una
-            pequeña bio si quieres. Todo es opcional — puedes ir al{' '}
+            pequeña bio si quieres. Tu perfil ya es visible en el directorio; si
+            prefieres ocultarlo, desactívalo en la sección Privacidad, al final
+            de esta página. Todo es opcional — puedes ir al{' '}
             <Link href="/" className="font-semibold underline hover:no-underline">
               foro
             </Link>{' '}

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prisma } from '@/shared/lib/prisma';
-import { professionLabel } from '@/shared/constants/professions';
+import { getUser } from '@/shared/lib/supabase/auth';
 import { queryConservadoresDirectory } from '@/shared/lib/queries/referenciales';
 import { ConservadoresGrid } from '@/features/conservadores/components/ConservadoresGrid';
+import { ProfessionalsGrid } from '@/features/profiles/components/ProfessionalsGrid';
+import { sortByCompleteness, type DirectoryProfile } from '@/features/profiles/lib/directory';
 
 type DirectoryTab = 'profesionales' | 'conservadores';
 
@@ -25,54 +27,33 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     };
   }
   return {
-    title: 'Directorio de la comunidad',
+    title: 'Directorio de profesionales inmobiliarios',
     description:
-      'Profesionales inmobiliarios chilenos en inmogrid.cl — tasadores, peritos, corredores, arquitectos, abogados inmobiliarios y más. Explora perfiles y publicaciones de la comunidad.',
+      'Encuentra tasadores, peritos, corredores de propiedades, arquitectos y abogados inmobiliarios en Chile. Busca por profesión, nombre o comuna.',
     alternates: { canonical: 'https://inmogrid.cl/directorio' },
   };
 }
 
-type PostRow = {
-  id: string;
-  title: string;
-  excerpt: string | null;
-  slug: string;
-  createdAt: Date;
-  authorFullName: string | null;
-  authorUsername: string | null;
-};
-
-async function fetchProfesionalesData() {
-  return Promise.all([
-    prisma.$queryRaw<PostRow[]>`
-      SELECT
-        p.id,
-        p.title,
-        p.excerpt,
-        p.slug,
-        p.created_at AS "createdAt",
-        dp.full_name  AS "authorFullName",
-        dp.username   AS "authorUsername"
-      FROM posts p
-      LEFT JOIN profiles dp ON dp.id = p.user_id
-      WHERE p.published = true
-      ORDER BY p.created_at DESC
-      LIMIT 10
-    `,
-    prisma.profile.findMany({
-      take: 20,
-      where: { isPublicProfile: true, username: { not: null } },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        fullName: true,
-        username: true,
-        avatarUrl: true,
-        profession: true,
-        tagline: true,
-      },
-    }),
-  ]);
+async function fetchProfessionals(): Promise<DirectoryProfile[]> {
+  const profiles = await prisma.profile.findMany({
+    take: 500,
+    where: { isPublicProfile: true, username: { not: null } },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      id: true,
+      username: true,
+      fullName: true,
+      avatarUrl: true,
+      profession: true,
+      tagline: true,
+      company: true,
+      commune: true,
+      region: true,
+    },
+  });
+  return sortByCompleteness(
+    profiles.flatMap(({ username, ...rest }) => (username ? [{ ...rest, username }] : []))
+  );
 }
 
 /**
@@ -96,7 +77,7 @@ export default async function DirectorioPage({ searchParams }: Props) {
         <p className="mt-2 text-gray-600 max-w-2xl">
           {tab === 'conservadores'
             ? 'Los 91 Conservadores de Bienes Raíces de Chile: contacto, jurisdicción y cantidad de transacciones disponibles en inmogrid.cl.'
-            : 'Profesionales del rubro inmobiliario chileno que publican en inmogrid — tasadores, peritos, corredores, arquitectos, abogados y más.'}
+            : 'Encuentra tasadores, peritos, corredores, arquitectos y abogados inmobiliarios en Chile.'}
         </p>
       </header>
 
@@ -153,88 +134,42 @@ async function ConservadoresSection() {
 }
 
 async function ProfesionalesSection() {
-  const [recentPosts, recentProfiles] = await fetchProfesionalesData();
+  const [profiles, viewer] = await Promise.all([fetchProfessionals(), getUser()]);
+  const own = viewer
+    ? await prisma.profile.findUnique({
+        where: { id: viewer.id },
+        select: { profession: true, commune: true, tagline: true },
+      })
+    : null;
+  const isComplete = !!(own?.profession && own.commune && own.tagline);
 
   return (
-    <div className="space-y-10">
-      {/* Perfiles */}
-      <section>
-        <h2 className="text-lg font-semibold text-gray-800 mb-4">
-          Perfiles recientes
-        </h2>
-        {recentProfiles.length === 0 ? (
-          <p className="text-gray-500 text-sm">Aún no hay perfiles públicos.</p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {recentProfiles.map((profile) => (
-              <Link
-                key={profile.id}
-                href={`/${profile.username}`}
-                className="flex items-start gap-3 rounded-lg border border-gray-200 bg-card p-4 hover:border-primary/50 hover:shadow-sm transition-all"
-              >
-                {profile.avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={profile.avatarUrl}
-                    alt={profile.fullName || ''}
-                    className="w-10 h-10 rounded-full object-cover shrink-0"
-                  />
-                ) : (
-                  <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-sm font-medium shrink-0">
-                    {(profile.fullName || '?')[0]?.toUpperCase()}
-                  </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-gray-900 truncate">
-                    {profile.fullName || profile.username}
-                  </p>
-                  {profile.profession && (
-                    <p className="text-xs text-primary font-medium">
-                      {professionLabel(profile.profession)}
-                    </p>
-                  )}
-                  {profile.tagline && (
-                    <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">
-                      {profile.tagline}
-                    </p>
-                  )}
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
+    <>
+      <ProfessionalsGrid profiles={profiles} />
+      {!isComplete && <DirectoryInvite signedIn={!!viewer} />}
+    </>
+  );
+}
 
-      {/* Publicaciones del blog de la comunidad */}
-      <section>
-        <h2 className="text-lg font-semibold text-gray-800 mb-4">
-          Publicaciones del blog
+function DirectoryInvite({ signedIn }: { signedIn: boolean }) {
+  return (
+    <aside className="mt-10 flex flex-col items-start gap-4 rounded-lg border border-primary/30 bg-primary/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 className="font-semibold text-gray-900">
+          {signedIn ? 'Completa tu perfil' : '¿Trabajas en el rubro inmobiliario?'}
         </h2>
-        {recentPosts.length === 0 ? (
-          <p className="text-gray-500 text-sm">Aún no hay publicaciones.</p>
-        ) : (
-          <div className="space-y-3">
-            {recentPosts.map((post) => (
-              <Link
-                key={post.id}
-                href={`/blog/${post.slug}`}
-                className="block rounded-lg border border-gray-200 bg-card p-4 hover:border-primary/50 hover:shadow-sm transition-all"
-              >
-                <h3 className="font-medium text-gray-900">{post.title}</h3>
-                {post.excerpt && (
-                  <p className="mt-1 text-sm text-gray-600 line-clamp-2">
-                    {post.excerpt}
-                  </p>
-                )}
-                <p className="mt-2 text-xs text-gray-400">
-                  {post.authorFullName || 'Comunidad inmogrid'} ·{' '}
-                  {new Date(post.createdAt).toLocaleDateString('es-CL')}
-                </p>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
-    </div>
+        <p className="mt-1 text-sm text-gray-700">
+          {signedIn
+            ? 'Agrega tu profesión, tu comuna y una frase para que te encuentren más fácil.'
+            : 'Crea tu perfil gratis y aparece en este directorio.'}
+        </p>
+      </div>
+      <Link
+        href={signedIn ? '/perfil' : '/auth/login?next=/perfil'}
+        className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+      >
+        {signedIn ? 'Completar perfil' : 'Crear perfil'}
+      </Link>
+    </aside>
   );
 }

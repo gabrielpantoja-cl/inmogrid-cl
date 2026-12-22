@@ -17,6 +17,7 @@ export interface ProfileUser {
   website: string | null;
   linkedin: string | null;
   isPublicProfile: boolean;
+  showContact: boolean;
   location: string | null;
   identityTags: string[];
 }
@@ -36,6 +37,7 @@ export interface ProfileFormData {
   website: string;
   linkedin: string;
   isPublicProfile: boolean;
+  showContact: boolean;
   // Nota: `location` ya no está en el form (deprecado en favor de region+commune
   // estructurados), pero se conserva en `ProfileUser` y en DB para no romper
   // perfiles existentes que aún lo tienen poblado. El perfil público lo sigue
