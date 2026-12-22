@@ -75,7 +75,7 @@ export default function ReportModal({ referencial: r, onClose, onSuccess }: Prop
         tabIndex={-1}
       />
 
-      <div className="relative w-full max-w-md rounded-xl bg-white shadow-2xl">
+      <div className="relative w-full max-w-md rounded-xl bg-card shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
           <div>
@@ -129,7 +129,7 @@ export default function ReportModal({ referencial: r, onClose, onSuccess }: Prop
               id="report-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
+              className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
             >
               {REPORT_REASONS.map((r) => (
                 <option key={r} value={r}>{r}</option>

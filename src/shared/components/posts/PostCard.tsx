@@ -30,7 +30,7 @@ export function PostCard({ post }: { post: PostCardData }) {
     : null;
 
   return (
-    <article className="bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-300 hover:shadow-sm transition-all">
+    <article className="bg-card rounded-xl border border-gray-200 p-6 hover:border-gray-300 hover:shadow-sm transition-all">
       <div className="flex items-center gap-2 mb-3">
         {post.author.avatarUrl ? (
           <Image

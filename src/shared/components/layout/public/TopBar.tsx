@@ -17,6 +17,8 @@ import {
 import { UfWidget } from '@/shared/components/layout/common/UfWidget';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { createClient } from '@/shared/lib/supabase/client';
+import { ThemeSelector } from '@/shared/components/theme/ThemeSelector';
+import { ThemeToggle } from '@/shared/components/theme/ThemeToggle';
 import { SearchBar } from './SearchBar';
 import { LeftSidebar } from './LeftSidebar';
 
@@ -59,7 +61,7 @@ export function TopBar() {
 
   return (
     <>
-      <header className="sticky top-[var(--banner-h)] z-40 border-b border-gray-200 bg-white/90 backdrop-blur">
+      <header className="sticky top-[var(--banner-h)] z-40 border-b border-gray-200 bg-card/90 backdrop-blur">
         {/* Grilla de 3 columnas desde sm: logo | buscador | acciones.
             Las columnas laterales reservan un ancho mínimo que cabe el
             estado más ancho de cada una (admin: UF + "Publicar ▾" + avatar),
@@ -69,7 +71,7 @@ export function TopBar() {
             buscador queda quieto. `max-content` solo agranda una columna si
             algo no cupiera, para que nunca se monte sobre el buscador.
             En mobile (<sm) el buscador vive en el drawer y queda el flex. */}
-        <div className="flex items-center gap-3 md:gap-6 px-3 md:px-6 h-14 sm:grid sm:grid-cols-[minmax(10rem,max-content)_minmax(0,1fr)_minmax(13rem,max-content)] md:grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)_minmax(13rem,max-content)] lg:grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)_minmax(28rem,max-content)]">
+        <div className="flex items-center gap-3 md:gap-6 px-3 md:px-6 h-14 sm:grid sm:grid-cols-[minmax(10rem,max-content)_minmax(0,1fr)_minmax(16rem,max-content)] md:grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)_minmax(16rem,max-content)] lg:grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)_minmax(31rem,max-content)]">
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
@@ -99,11 +101,12 @@ export function TopBar() {
 
           <div className="flex items-center justify-end gap-2 md:gap-3 shrink-0">
             <UfWidget />
+            <ThemeToggle />
 
             {isAuthenticated && !isAdmin && (
               <Link
                 href="/foro/nuevo"
-                className="hidden sm:inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 px-3 py-1.5 text-sm font-medium text-gray-800 transition-colors"
+                className="hidden sm:inline-flex items-center gap-2 rounded-full border border-gray-200 bg-card hover:bg-gray-50 px-3 py-1.5 text-sm font-medium text-gray-800 transition-colors"
               >
                 <PencilSquareIcon className="w-4 h-4" />
                 Publicar
@@ -117,7 +120,7 @@ export function TopBar() {
                   onClick={() => setPublishMenuOpen((v) => !v)}
                   aria-haspopup="menu"
                   aria-expanded={publishMenuOpen}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white hover:bg-gray-50 px-3 py-1.5 text-sm font-medium text-gray-800 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-card hover:bg-gray-50 px-3 py-1.5 text-sm font-medium text-gray-800 transition-colors"
                 >
                   <PencilSquareIcon className="w-4 h-4" />
                   Publicar
@@ -127,7 +130,7 @@ export function TopBar() {
                 {publishMenuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-56 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg z-50"
+                    className="absolute right-0 mt-2 w-56 overflow-hidden rounded-lg border border-gray-200 bg-card shadow-lg z-50"
                   >
                     <Link
                       href="/foro/nuevo"
@@ -203,7 +206,7 @@ export function TopBar() {
             className="absolute inset-0 bg-black/30"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] bg-white shadow-xl flex flex-col">
+          <aside className="relative w-72 max-w-[85vw] bg-card shadow-xl flex flex-col">
             <div className="flex items-center justify-between p-3 border-b border-gray-200">
               <Link
                 href="/"
@@ -229,6 +232,9 @@ export function TopBar() {
             </div>
             <div className="flex-1 overflow-y-auto">
               <LeftSidebar onNavigate={() => setDrawerOpen(false)} />
+            </div>
+            <div className="border-t border-gray-200">
+              <ThemeSelector />
             </div>
           </aside>
         </div>

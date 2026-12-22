@@ -216,7 +216,7 @@ export default function TablaContent() {
         <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600">
           <span className="font-medium text-gray-800">Privacidad:</span> los
           nombres de comprador y vendedor aparecen enmascarados (ej.{' '}
-          <code className="rounded bg-white px-1 py-0.5 text-gray-800">
+          <code className="rounded bg-card px-1 py-0.5 text-gray-800">
             J**n P***z
           </code>
           ) para proteger la identidad de las partes. Esto es parte del
@@ -232,7 +232,7 @@ export default function TablaContent() {
       </p>
 
       {/* Toolbar de filtros */}
-      <section className="rounded-xl border border-gray-200 bg-white p-4">
+      <section className="rounded-xl border border-gray-200 bg-card p-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div className="md:col-span-2">
             <label
@@ -247,7 +247,7 @@ export default function TablaContent() {
               value={qDraft}
               onChange={(e) => setQDraft(e.target.value)}
               placeholder="Ej: Fundo La Esperanza"
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
             />
           </div>
 
@@ -262,7 +262,7 @@ export default function TablaContent() {
               id="tabla-comuna"
               value={current.comuna ?? ''}
               onChange={(e) => updateUrl({ comuna: e.target.value || undefined })}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
             >
               <option value="">Todas</option>
               {comunas.map((c) => (
@@ -286,7 +286,7 @@ export default function TablaContent() {
               onChange={(e) =>
                 updateUrl({ anio: e.target.value ? Number(e.target.value) : undefined })
               }
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
             >
               <option value="">Todos</option>
               {YEARS.map((y) => (
@@ -303,7 +303,7 @@ export default function TablaContent() {
             type="button"
             onClick={() => setShowAdvanced((v) => !v)}
             aria-expanded={showAdvanced}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-gray-300 bg-card px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
           >
             {showAdvanced ? 'Ocultar avanzados' : 'Filtros avanzados'}
             {hasAdvancedFilters && !showAdvanced && (
@@ -315,7 +315,7 @@ export default function TablaContent() {
           <button
             type="button"
             onClick={clearAll}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-gray-300 bg-card px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
           >
             Limpiar filtros
           </button>
@@ -334,7 +334,7 @@ export default function TablaContent() {
                   onBlur={(e) =>
                     updateUrl({ fechaDesde: e.target.value || undefined })
                   }
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <label className="block">
@@ -347,7 +347,7 @@ export default function TablaContent() {
                   onBlur={(e) =>
                     updateUrl({ fechaHasta: e.target.value || undefined })
                   }
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <div />
@@ -364,7 +364,7 @@ export default function TablaContent() {
                       montoMin: e.target.value ? Number(e.target.value) : undefined,
                     })
                   }
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <label className="block">
@@ -380,7 +380,7 @@ export default function TablaContent() {
                       montoMax: e.target.value ? Number(e.target.value) : undefined,
                     })
                   }
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <div />
@@ -405,7 +405,7 @@ export default function TablaContent() {
                         : undefined,
                     })
                   }
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <label className="block">
@@ -423,7 +423,7 @@ export default function TablaContent() {
                         : undefined,
                     })
                   }
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <div />
@@ -442,7 +442,7 @@ export default function TablaContent() {
                         : undefined,
                     })
                   }
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <label className="block">
@@ -460,7 +460,7 @@ export default function TablaContent() {
                         : undefined,
                     })
                   }
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
             </div>
@@ -486,7 +486,7 @@ export default function TablaContent() {
       )}
 
       {/* Tabla */}
-      <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <div className="relative overflow-hidden rounded-xl border border-gray-200 bg-card">
         <Table>
           <TableHeader className="bg-gray-50">
             {table.getHeaderGroups().map((headerGroup) => (
@@ -527,7 +527,7 @@ export default function TablaContent() {
           </TableBody>
         </Table>
         {isPending && (
-          <div className="pointer-events-none absolute inset-0 flex items-start justify-center bg-white/40 pt-6">
+          <div className="pointer-events-none absolute inset-0 flex items-start justify-center bg-card/40 pt-6">
             <span className="rounded-full bg-gray-900 px-3 py-1 text-xs font-medium text-white">
               Cargando…
             </span>
@@ -586,7 +586,7 @@ function Pagination({
         type="button"
         onClick={() => canPrev && onPageChange(page - 1)}
         disabled={!canPrev || disabled}
-        className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-gray-50"
+        className="rounded-lg border border-gray-300 bg-card px-3 py-1.5 text-sm font-medium text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-gray-50"
       >
         ← Anterior
       </button>
@@ -649,7 +649,7 @@ function Pagination({
         type="button"
         onClick={() => canNext && onPageChange(page + 1)}
         disabled={!canNext || disabled}
-        className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-gray-50"
+        className="rounded-lg border border-gray-300 bg-card px-3 py-1.5 text-sm font-medium text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-gray-50"
       >
         Siguiente →
       </button>

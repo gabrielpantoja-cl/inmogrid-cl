@@ -192,7 +192,7 @@ export default async function OwnerForumTabs({ userId, username, activeTab }: Pr
             <li key={t.id}>
               <Link
                 href={`/foro/${t.slug}`}
-                className="block rounded-lg border border-gray-200 bg-white p-4 hover:border-primary/50 hover:shadow-sm transition-all"
+                className="block rounded-lg border border-gray-200 bg-card p-4 hover:border-primary/50 hover:shadow-sm transition-all"
               >
                 <h3 className="font-semibold text-gray-900">{t.title}</h3>
                 {t.contentText && (

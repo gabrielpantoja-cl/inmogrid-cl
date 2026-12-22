@@ -47,7 +47,7 @@ export default function TruncatedCell({
           <button
             type="button"
             aria-label={ariaLabel}
-            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-white text-[10px] text-gray-600 hover:border-yellow-400 hover:text-yellow-600 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-card text-[10px] text-gray-600 hover:border-yellow-400 hover:text-yellow-600 focus:outline-none focus:ring-2 focus:ring-yellow-400"
           >
             ⤢
           </button>

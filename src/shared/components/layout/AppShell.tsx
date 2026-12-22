@@ -13,7 +13,7 @@ import { LeftSidebar } from '@/shared/components/layout/public/LeftSidebar';
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-background">
       <TopBar />
       <div className="mx-auto flex max-w-7xl">
         <aside className="hidden md:block w-60 shrink-0 sticky top-[calc(3.5rem+var(--banner-h))] self-start h-[calc(100vh-3.5rem-var(--banner-h))] overflow-y-auto border-r border-gray-100">

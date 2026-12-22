@@ -35,7 +35,7 @@ export default async function PrivacyPolicyPage() {
 
   return (
     <main className="container mx-auto p-6 max-w-4xl">
-      <div className="bg-white rounded-lg shadow-lg p-8">
+      <div className="bg-card rounded-lg shadow-lg p-8">
         <TimeStamp date={currentDate} />
 
         {/* Contenido principal */}

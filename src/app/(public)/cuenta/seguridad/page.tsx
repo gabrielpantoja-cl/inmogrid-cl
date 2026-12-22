@@ -89,7 +89,7 @@ export default async function SeguridadPage() {
         </p>
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-5">
+      <div className="rounded-xl border border-gray-200 bg-card p-5">
         <h3 className="font-semibold text-gray-900">Duración de sesión</h3>
         <p className="mt-1 text-sm text-gray-600">
           Tu sesión se mantiene activa indefinidamente mientras uses inmogrid.cl.
@@ -108,7 +108,7 @@ export default async function SeguridadPage() {
             registrarse el 28 de abril de 2026.
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-card">
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50 text-xs uppercase tracking-wider text-gray-500">
                 <tr>

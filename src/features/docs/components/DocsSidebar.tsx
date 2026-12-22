@@ -24,7 +24,7 @@ export function DocsSidebar({ structure, selectedDoc, onDocSelect }: DocsSidebar
   };
 
   return (
-    <div className="w-80 bg-white border-r border-gray-200 p-6 overflow-y-auto">
+    <div className="w-80 bg-card border-r border-gray-200 p-6 overflow-y-auto">
       <div className="mb-6">
         <h1 className="text-xl font-bold text-gray-900">📚 Documentación</h1>
         <p className="text-sm text-gray-600 mt-2">inmogrid.cl</p>

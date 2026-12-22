@@ -93,8 +93,8 @@ export default function ForceSignOutPage() {
   }, []);
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="max-w-md w-full rounded-xl border border-gray-200 bg-white p-8 shadow-sm text-center">
+    <main className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-background px-4">
+      <div className="max-w-md w-full rounded-xl border border-gray-200 bg-card p-8 shadow-sm text-center">
         <h1 className="text-xl font-bold text-gray-900">
           {status === 'cleaning'
             ? 'Limpiando sesión…'

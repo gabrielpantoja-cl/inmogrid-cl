@@ -144,7 +144,7 @@ export function RichTextEditor({
   }
 
   return (
-    <div className="rounded-xl border border-gray-300 bg-white focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/40 transition-colors">
+    <div className="rounded-xl border border-gray-300 bg-card focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/40 transition-colors">
       <Toolbar
         editor={editor}
         canUpload={Boolean(userId)}
@@ -167,7 +167,7 @@ export function RichTextEditor({
         )}
         {uploading && (
           <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-2 rounded-full bg-gray-900/80 px-3 py-1 text-xs text-white">
-            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-white" />
+            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-card" />
             Subiendo imagen…
           </div>
         )}

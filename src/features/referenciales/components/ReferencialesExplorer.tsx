@@ -35,7 +35,7 @@ const ReferencialesMap = dynamic(() => import('./ReferencialesMap'), {
 function MapLoadingOverlay({ label }: { label: string }) {
   return (
     <div
-      className="absolute inset-0 z-[1001] flex flex-col items-center justify-center gap-4 bg-white/70 backdrop-blur-sm"
+      className="absolute inset-0 z-[1001] flex flex-col items-center justify-center gap-4 bg-card/70 backdrop-blur-sm"
       role="status"
       aria-live="polite"
     >
@@ -408,7 +408,7 @@ export default function ReferencialesExplorer({
       {header}
 
       {/* Filtros base */}
-      <section className="rounded-xl border border-gray-200 bg-white p-4">
+      <section className="rounded-xl border border-gray-200 bg-card p-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label
@@ -421,7 +421,7 @@ export default function ReferencialesExplorer({
               id={`explorer-comuna-${mode}`}
               value={selectedComuna}
               onChange={(e) => setSelectedComuna(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
             >
               <option value="">Todas las comunas</option>
               {(tilesMode ? resumen?.comunas ?? [] : comunas).map((c) => (
@@ -444,7 +444,7 @@ export default function ReferencialesExplorer({
                 id={`explorer-fuente-${mode}`}
                 value={fuente}
                 onChange={(e) => setFuente(e.target.value as '' | 'curada' | 'sii')}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
               >
                 <option value="">Ambas (curadas y SII)</option>
                 <option value="curada">Curadas</option>
@@ -464,7 +464,7 @@ export default function ReferencialesExplorer({
               id={`explorer-anio-${mode}`}
               value={selectedAnio}
               onChange={(e) => setSelectedAnio(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
             >
               <option value="">Todos los años</option>
               {years.map((y) => (
@@ -479,7 +479,7 @@ export default function ReferencialesExplorer({
             <button
               type="button"
               onClick={clearAll}
-              className="flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="flex-1 rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Limpiar filtros
             </button>
@@ -488,7 +488,7 @@ export default function ReferencialesExplorer({
                 type="button"
                 onClick={() => setShowAdvanced((v) => !v)}
                 aria-expanded={showAdvanced}
-                className="shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="shrink-0 rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
               >
                 {showAdvanced ? 'Ocultar avanzados' : 'Filtros avanzados'}
               </button>
@@ -508,7 +508,7 @@ export default function ReferencialesExplorer({
                   type="date"
                   value={fechaDesde}
                   onChange={(e) => setFechaDesde(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <label className="block">
@@ -519,7 +519,7 @@ export default function ReferencialesExplorer({
                   type="date"
                   value={fechaHasta}
                   onChange={(e) => setFechaHasta(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <label className="block">
@@ -532,7 +532,7 @@ export default function ReferencialesExplorer({
                   value={montoMin}
                   onChange={(e) => setMontoMin(e.target.value)}
                   placeholder="Ej: 100000000"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <label className="block">
@@ -545,7 +545,7 @@ export default function ReferencialesExplorer({
                   value={montoMax}
                   onChange={(e) => setMontoMax(e.target.value)}
                   placeholder="Ej: 500000000"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               {tilesMode ? (
@@ -559,7 +559,7 @@ export default function ReferencialesExplorer({
                       min={0}
                       value={supMin}
                       onChange={(e) => setSupMin(e.target.value)}
-                      className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                      className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                     />
                   </label>
                   <label className="block">
@@ -571,7 +571,7 @@ export default function ReferencialesExplorer({
                       min={0}
                       value={supMax}
                       onChange={(e) => setSupMax(e.target.value)}
-                      className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                      className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                     />
                   </label>
                 </>
@@ -592,7 +592,7 @@ export default function ReferencialesExplorer({
                   min={0}
                   value={terrenoMin}
                   onChange={(e) => setTerrenoMin(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <label className="block">
@@ -604,7 +604,7 @@ export default function ReferencialesExplorer({
                   min={0}
                   value={terrenoMax}
                   onChange={(e) => setTerrenoMax(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <label className="block">
@@ -616,7 +616,7 @@ export default function ReferencialesExplorer({
                   min={0}
                   value={construidaMin}
                   onChange={(e) => setConstruidaMin(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
               <label className="block">
@@ -628,7 +628,7 @@ export default function ReferencialesExplorer({
                   min={0}
                   value={construidaMax}
                   onChange={(e) => setConstruidaMax(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                  className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
                 />
               </label>
                 </>
@@ -644,7 +644,7 @@ export default function ReferencialesExplorer({
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Ej: Fundo La Esperanza"
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
               />
             </label>
 
@@ -724,7 +724,7 @@ export default function ReferencialesExplorer({
                 <a
                   href={exportes.csv}
                   download
-                  className="rounded-md border border-gray-300 bg-white px-2.5 py-1 font-medium text-gray-700 hover:bg-gray-50"
+                  className="rounded-md border border-gray-300 bg-card px-2.5 py-1 font-medium text-gray-700 hover:bg-gray-50"
                 >
                   CSV
                 </a>
@@ -733,7 +733,7 @@ export default function ReferencialesExplorer({
                 <a
                   href={exportes.geojson}
                   download
-                  className="rounded-md border border-gray-300 bg-white px-2.5 py-1 font-medium text-gray-700 hover:bg-gray-50"
+                  className="rounded-md border border-gray-300 bg-card px-2.5 py-1 font-medium text-gray-700 hover:bg-gray-50"
                 >
                   GeoJSON
                 </a>
@@ -746,7 +746,7 @@ export default function ReferencialesExplorer({
               type="button"
               onClick={handleExport}
               disabled={loading || referenciales.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-card px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
             >
               <svg
                 className="h-3.5 w-3.5"
@@ -793,7 +793,7 @@ export default function ReferencialesExplorer({
       {/* Mapa + Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <div className="relative h-[600px] overflow-hidden rounded-xl border border-gray-200 bg-white">
+          <div className="relative h-[600px] overflow-hidden rounded-xl border border-gray-200 bg-card">
             {/* El mapa espera al manifiesto: `bounds`/`center` de MapContainer no cambian después de montar. */}
             {estadoTeselas !== 'pendiente' && (
             <ReferencialesMap

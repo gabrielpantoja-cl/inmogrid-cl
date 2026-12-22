@@ -24,8 +24,8 @@ Esfuerzo: **S** = cambio acotado a pocos archivos · **M** = una sección o vari
 | 11 | Imágenes grandes en el feed | P1 | S | 🟡 Tope de 420 px; evaluar en pantalla |
 | 12 | Búsqueda en móvil | P1 | S | 🟡 Existe dentro del menú; falta el acceso directo |
 | 18 | Mapa sobre las teselas del SIG | P1 | L | ✅ Hecho 2026-12-14 |
-| **19** | **Modo oscuro con preferencia guardada** | **P1** | **L** | ⬜ [Plan listo](plan-modo-oscuro.md) |
-| 20 | Texto amarillo ilegible sobre blanco | P1 | S | ⬜ Pendiente, sale con la fase 0 del 19 |
+| **19** | **Modo oscuro con preferencia guardada** | **P1** | **L** | ✅ 2026-12-22 ([ADR-011](adr/ADR-011-dark-mode.md)) |
+| 20 | Texto amarillo ilegible sobre blanco | P1 | S | ⬜ Pendiente en modo claro; en oscuro ya se lee |
 | 21 | Formato perdido en el foro y el blog | P1 | S | ⬜ Por confirmar en pantalla |
 | 13 | Portada que explique el sitio | P2 | M | ⬜ Pendiente |
 | 14 | Búsqueda global | P2 | M | ⬜ Pendiente |
@@ -103,7 +103,7 @@ El detalle original de cada ítem sigue abajo, con la evidencia del 2026-12-04.
 - **Propuesta**: consumir el `.pmtiles` que ya publica el SIG en R2, con un filtro de Fuente, y dejar la API solo para la tabla, la ficha del admin y la tasación. Absorbe los puntos 8 y 9.
 - **Plan completo**: [plan-mapa-referenciales.md](plan-mapa-referenciales.md).
 
-### 19. Modo oscuro con preferencia guardada · L
+### 19. Modo oscuro con preferencia guardada · L · ✅ hecho 2026-12-22
 - **Pedido (2026-12-22)**: el sitio se siente demasiado blanco. Se quiere un modo oscuro que respete el amarillo de la marca y recuerde la última elección.
 - **Hallazgo**: la crema de la marca casi no se usa, porque `AppShell` pinta `bg-gray-50` y las tarjetas `bg-white`. Aclarar esto mejora el modo claro sin esperar al oscuro.
 - **Propuesta**: selector Claro / Oscuro / Sistema guardado en el navegador, paleta de marrones cálidos y despliegue en fases, para no repetir el modo a medias del ítem 1.
@@ -177,8 +177,8 @@ Lo que mejora el sitio para quien vota, sin apostar a que continúe:
 1. **Rápidos**: 7, 20, 21, 6 y 12.
 2. **Modo claro más cálido**: fase 0 del 19.
 3. **Medir** (16): Search Console y comentarios de la encuesta, para decidir con datos.
-4. **Base del modo oscuro**: fase 1 del 19, que no cambia lo visible.
-5. **Modo oscuro completo** (fases 2 a 4), si se decide no esperar el resultado.
+4. ~~Base del modo oscuro~~: hecha el 2026-12-22.
+5. ~~Modo oscuro completo~~: hecho el 2026-12-22.
 
 ### Si la encuesta dice "Sí"
 1. Renovar el dominio antes del **2027-04-09**.

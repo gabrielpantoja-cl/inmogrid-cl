@@ -79,7 +79,7 @@ export default function ReferencialesStats({ referenciales }: Props) {
     value: string;
     note?: string;
   }) => (
-    <div className="rounded-lg border border-gray-200 bg-white p-4">
+    <div className="rounded-lg border border-gray-200 bg-card p-4">
       <div className="text-xs uppercase tracking-wide text-gray-500">{label}</div>
       <div className="mt-1 text-lg font-semibold text-gray-900">{value}</div>
       {note && <div className="mt-0.5 text-[10px] text-gray-400">{note}</div>}
@@ -117,12 +117,12 @@ export default function ReferencialesStats({ referenciales }: Props) {
       </div>
 
       {stats.topComunas.length > 0 && (
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
+        <div className="rounded-lg border border-gray-200 bg-card p-4">
           <div className="text-sm font-medium text-gray-900 mb-2">Top comunas</div>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.topComunas} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                 <XAxis type="number" fontSize={11} />
                 <YAxis type="category" dataKey="comuna" width={100} fontSize={11} />
                 <Tooltip />

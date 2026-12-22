@@ -188,7 +188,7 @@ export function CommentItem({ threadId, comment: initial, tree, depth }: Props) 
   return (
     <li
       id={`comment-${comment.id}`}
-      className="rounded-xl border border-gray-200 bg-white p-4 scroll-mt-20"
+      className="rounded-xl border border-gray-200 bg-card p-4 scroll-mt-20"
     >
       <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
         {comment.author.avatarUrl ? (
@@ -227,7 +227,7 @@ export function CommentItem({ threadId, comment: initial, tree, depth }: Props) 
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
+                className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-lg border border-gray-200 bg-card py-1 shadow-lg"
               >
                 {canEdit && (
                   <>

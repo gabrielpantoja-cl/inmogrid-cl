@@ -411,6 +411,7 @@ export default function ReferencialesMap({
       style={{ height: '100%', width: '100%' }}
     >
       <TileLayer
+        className="base-tiles"
         attribution={
           tiles
             ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; Fuente: elaboración propia sobre registros públicos del SII y los CBR &middot; datos CC BY-NC 4.0'

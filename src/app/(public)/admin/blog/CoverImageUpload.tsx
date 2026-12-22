@@ -67,7 +67,7 @@ export default function CoverImageUpload({ value, onChange }: CoverImageUploadPr
           <button
             type="button"
             onClick={() => onChange('')}
-            className="absolute -top-1.5 -right-1.5 bg-white border border-gray-300 rounded-full p-0.5 hover:bg-gray-100"
+            className="absolute -top-1.5 -right-1.5 bg-card border border-gray-300 rounded-full p-0.5 hover:bg-gray-100"
             title="Quitar imagen"
           >
             <XMarkIcon className="w-3 h-3 text-gray-600" />

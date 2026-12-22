@@ -32,7 +32,7 @@ export function Leaderboard({ entries }: LeaderboardProps) {
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white overflow-hidden">
+    <div className="rounded-lg border border-gray-200 bg-card overflow-hidden">
       <table className="w-full">
         <thead>
           <tr className="border-b border-gray-100 bg-gray-50">

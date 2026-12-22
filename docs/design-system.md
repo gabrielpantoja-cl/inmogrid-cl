@@ -182,31 +182,22 @@ Listo. Dos archivos, un token nuevo, alpha modifiers funcionando, y si mañana c
 
 ---
 
-## Dark mode (cableado pero no expuesto aún)
+## Modo oscuro
 
-El sistema soporta dark mode **técnicamente**. El bloque en `globals.css`:
+Decisión completa en [ADR-011](adr/ADR-011-dark-mode.md). La clase `dark` va en `<html>` y hay tres capas:
 
-```css
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: 26 22 16;
-    --foreground: 245 240 232;
-    /* ... */
-  }
-}
-```
+1. **Tokens semánticos** (`bg-card`, `text-foreground`...): sus valores oscuros están en el bloque `.dark` de `globals.css`. Son la norma para el código nuevo.
+2. **Paletas fijas** (`text-gray-700`, `bg-red-50`...): se convierten solas con `tailwind.dark-bridge.ts`.
+3. **`dark:`**: solo para excepciones.
 
-Ya funciona automáticamente — Tailwind lee las CSS vars y renderiza los colores correctos cuando el sistema operativo del usuario está en dark. **No hay toggle manual aún** y tampoco estamos testeando dark mode activamente, así que puede haber componentes que no se vean bien. El patrón canónico para agregar un toggle class-based es:
+Reglas:
 
-```ts
-// tailwind.config.ts ya tiene
-darkMode: ['class'],
-
-// y se activaría así en un futuro:
-<html class={theme === 'dark' ? 'dark' : ''}>
-```
-
-Con `.dark { ... }` en `globals.css` en vez del `@media`. Queda como TODO futuro.
+- Tarjetas y paneles: `bg-card`, nunca `bg-white`.
+- Texto sobre amarillo: `text-primary-foreground`. `text-gray-900` se aclara en oscuro y queda ilegible.
+- Fondo de página: `bg-background`, o `bg-gray-50 dark:bg-background` donde el claro usa gris.
+- Superficies siempre oscuras: `neutral-*`, que el puente no toca.
+- Estilos en línea y SVG: una variable, por ejemplo `rgb(var(--card))`, no un hex.
+- Al imprimir rigen siempre los colores claros.
 
 ---
 

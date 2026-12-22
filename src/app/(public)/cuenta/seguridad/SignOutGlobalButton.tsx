@@ -76,7 +76,7 @@ export function SignOutGlobalButton() {
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className="rounded-lg border border-orange-400 bg-white px-4 py-2 text-sm font-semibold text-orange-700 hover:bg-orange-100"
+            className="rounded-lg border border-orange-400 bg-card px-4 py-2 text-sm font-semibold text-orange-700 hover:bg-orange-100"
           >
             Cerrar sesión en todos los dispositivos
           </button>
@@ -102,7 +102,7 @@ export function SignOutGlobalButton() {
                 type="button"
                 onClick={() => setIsExpanded(false)}
                 disabled={isPending}
-                className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                className="rounded-lg border border-gray-300 bg-card px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
               >
                 Cancelar
               </button>

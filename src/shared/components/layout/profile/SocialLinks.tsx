@@ -20,7 +20,7 @@ export default function SocialLinks({ externalLinks, email }: SocialLinksProps) 
           href={`https://wa.me/${links.whatsapp.replace(/[^0-9]/g, '')}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 rounded-lg border-2 border-gray-200 bg-white px-4 py-2 font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-green-600 hover:text-green-600 hover:shadow-md"
+          className="flex items-center gap-2 rounded-lg border-2 border-gray-200 bg-card px-4 py-2 font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-green-600 hover:text-green-600 hover:shadow-md"
         >
           <span className="text-xl">📱</span>
           <span>WhatsApp</span>
@@ -33,7 +33,7 @@ export default function SocialLinks({ externalLinks, email }: SocialLinksProps) 
           href={`https://instagram.com/${links.instagram.replace('@', '')}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 rounded-lg border-2 border-gray-200 bg-white px-4 py-2 font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-pink-600 hover:text-pink-600 hover:shadow-md"
+          className="flex items-center gap-2 rounded-lg border-2 border-gray-200 bg-card px-4 py-2 font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-pink-600 hover:text-pink-600 hover:shadow-md"
         >
           <span className="text-xl">📷</span>
           <span>Instagram</span>
@@ -46,7 +46,7 @@ export default function SocialLinks({ externalLinks, email }: SocialLinksProps) 
           href={links.linkedin}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 rounded-lg border-2 border-gray-200 bg-white px-4 py-2 font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary hover:shadow-md"
+          className="flex items-center gap-2 rounded-lg border-2 border-gray-200 bg-card px-4 py-2 font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary hover:shadow-md"
         >
           <span className="text-xl">💼</span>
           <span>LinkedIn</span>
@@ -57,7 +57,7 @@ export default function SocialLinks({ externalLinks, email }: SocialLinksProps) 
       {email && (
         <a
           href={`mailto:${email}`}
-          className="flex items-center gap-2 rounded-lg border-2 border-gray-200 bg-white px-4 py-2 font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-gray-600 hover:text-gray-600 hover:shadow-md"
+          className="flex items-center gap-2 rounded-lg border-2 border-gray-200 bg-card px-4 py-2 font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-gray-600 hover:text-gray-600 hover:shadow-md"
         >
           <span className="text-xl">✉️</span>
           <span>Email</span>
@@ -70,7 +70,7 @@ export default function SocialLinks({ externalLinks, email }: SocialLinksProps) 
           href={`https://github.com/${links.github.replace('@', '')}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 rounded-lg border-2 border-gray-200 bg-white px-4 py-2 font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-gray-800 hover:text-gray-800 hover:shadow-md"
+          className="flex items-center gap-2 rounded-lg border-2 border-gray-200 bg-card px-4 py-2 font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-gray-800 hover:text-gray-800 hover:shadow-md"
         >
           <span className="text-xl">💻</span>
           <span>GitHub</span>
@@ -83,7 +83,7 @@ export default function SocialLinks({ externalLinks, email }: SocialLinksProps) 
           href={links.website}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 rounded-lg border-2 border-gray-200 bg-white px-4 py-2 font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-green-700 hover:text-green-700 hover:shadow-md"
+          className="flex items-center gap-2 rounded-lg border-2 border-gray-200 bg-card px-4 py-2 font-medium text-gray-700 transition-all hover:-translate-y-0.5 hover:border-green-700 hover:text-green-700 hover:shadow-md"
         >
           <span className="text-xl">🌐</span>
           <span>Sitio Web</span>

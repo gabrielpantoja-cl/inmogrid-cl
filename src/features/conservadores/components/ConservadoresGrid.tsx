@@ -42,7 +42,7 @@ export function ConservadoresGrid({ conservadores }: Props) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar por comuna o nombre del conservador..."
-          className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-md text-sm bg-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+          className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-md text-sm bg-card placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
         />
         {query && (
           <button
@@ -73,7 +73,7 @@ export function ConservadoresGrid({ conservadores }: Props) {
           {filtered.map((c) => (
             <div
               key={c.id}
-              className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm hover:shadow-md transition-shadow"
+              className="bg-card rounded-lg border border-gray-200 p-5 shadow-sm hover:shadow-md transition-shadow"
             >
               <div className="flex items-start gap-3">
                 <Building2 className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />

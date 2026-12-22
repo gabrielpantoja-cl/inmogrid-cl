@@ -78,7 +78,7 @@ export function DocsViewer() {
   const [selectedDoc, setSelectedDoc] = useState('introduccion-index');
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-gray-50 dark:bg-background">
       <DocsSidebar
         structure={DOCS_STRUCTURE}
         selectedDoc={selectedDoc}

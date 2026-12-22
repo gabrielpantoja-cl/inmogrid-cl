@@ -65,7 +65,7 @@ export function SignInPromptDialog({ open, onClose, reason, redirectTo }: Props)
         className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-default"
         onClick={onClose}
       />
-      <div className="relative w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-xl animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 sm:fade-in duration-200">
+      <div className="relative w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl bg-card p-6 shadow-xl animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 sm:fade-in duration-200">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
           <svg
             className="h-6 w-6 text-primary"

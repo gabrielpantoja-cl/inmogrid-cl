@@ -87,7 +87,7 @@ export default async function BlogPage() {
       </header>
 
       {posts.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-xl border border-dashed border-gray-300">
+        <div className="text-center py-16 bg-card rounded-xl border border-dashed border-gray-300">
           <p className="text-gray-500">Aún no hay publicaciones.</p>
         </div>
       ) : (

@@ -67,7 +67,7 @@ export default function ContribucionesContent() {
         <div className="flex shrink-0 items-center gap-2">
           <Link
             href="/referenciales/aporte-masivo"
-            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-gray-300 bg-card px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Aporte masivo
           </Link>
@@ -104,7 +104,7 @@ export default function ContribucionesContent() {
         </div>
       )}
       {!loading && contributions.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-card">
           <table className="min-w-full divide-y divide-gray-200 text-sm">
             <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
               <tr>

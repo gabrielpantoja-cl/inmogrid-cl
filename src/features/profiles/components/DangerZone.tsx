@@ -149,7 +149,7 @@ export function DangerZone({ userEmail }: DangerZoneProps) {
             <button
               type="button"
               onClick={() => setIsExpanded(true)}
-              className="mt-3 rounded-lg border border-red-400 bg-white px-4 py-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
+              className="mt-3 rounded-lg border border-red-400 bg-card px-4 py-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
             >
               Eliminar mi cuenta
             </button>
@@ -157,7 +157,7 @@ export function DangerZone({ userEmail }: DangerZoneProps) {
         )}
 
         {isExpanded && (
-          <div className="mt-6 rounded-lg border border-red-300 bg-white p-5">
+          <div className="mt-6 rounded-lg border border-red-300 bg-card p-5">
             <label
               htmlFor="delete-confirmation"
               className="block text-sm font-semibold text-gray-900"
@@ -196,7 +196,7 @@ export function DangerZone({ userEmail }: DangerZoneProps) {
                 type="button"
                 onClick={handleCancel}
                 disabled={isDeleting}
-                className="flex-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 sm:flex-none"
+                className="flex-1 rounded-md border border-gray-300 bg-card px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50 sm:flex-none"
               >
                 Cancelar
               </button>

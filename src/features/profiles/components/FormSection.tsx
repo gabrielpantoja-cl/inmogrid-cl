@@ -12,7 +12,7 @@ interface FormSectionProps {
  */
 export function FormSection({ title, children, className = '' }: FormSectionProps) {
   return (
-    <div className={`rounded-xl bg-white p-6 shadow-sm border border-gray-200 ${className}`}>
+    <div className={`rounded-xl bg-card p-6 shadow-sm border border-gray-200 ${className}`}>
       <h2 className="text-xl font-semibold text-gray-900 mb-4">{title}</h2>
       {children}
     </div>

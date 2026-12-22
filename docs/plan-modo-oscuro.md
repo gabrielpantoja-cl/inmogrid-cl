@@ -1,6 +1,6 @@
 # Plan: modo oscuro con preferencia guardada
 
-**Fecha**: 2026-12-22 · **Estado**: propuesta, sin implementar · Enlazado desde [ROADMAP.md](ROADMAP.md) (ítem 19).
+**Fecha**: 2026-12-22 · **Estado**: implementado (fases 1 a 4) el 2026-12-22, ver [ADR-011](adr/ADR-011-dark-mode.md). Pendientes: fase 0 (claro más cálido) y fase 5 (sincronizar con la cuenta) · Enlazado desde [ROADMAP.md](ROADMAP.md) (ítem 19).
 
 ## Objetivo
 

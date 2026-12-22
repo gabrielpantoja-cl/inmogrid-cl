@@ -62,7 +62,7 @@ export function ForumSidebar({ trendingTags, unanswered, activeTag }: Props) {
       {trendingTags.length > 0 && (
         <section
           aria-labelledby="sidebar-trending"
-          className="rounded-xl border border-gray-200 bg-white p-4"
+          className="rounded-xl border border-gray-200 bg-card p-4"
         >
           <h2
             id="sidebar-trending"
@@ -104,7 +104,7 @@ export function ForumSidebar({ trendingTags, unanswered, activeTag }: Props) {
       {unanswered.length > 0 && (
         <section
           aria-labelledby="sidebar-unanswered"
-          className="rounded-xl border border-gray-200 bg-white p-4"
+          className="rounded-xl border border-gray-200 bg-card p-4"
         >
           <h2
             id="sidebar-unanswered"
@@ -134,7 +134,7 @@ export function ForumSidebar({ trendingTags, unanswered, activeTag }: Props) {
       )}
 
       {trendingTags.length === 0 && unanswered.length === 0 && (
-        <div className="rounded-xl border border-dashed border-gray-300 bg-white p-4 text-center text-xs text-gray-500">
+        <div className="rounded-xl border border-dashed border-gray-300 bg-card p-4 text-center text-xs text-gray-500">
           La comunidad recién se está activando. Tu hilo puede ser la chispa.
         </div>
       )}

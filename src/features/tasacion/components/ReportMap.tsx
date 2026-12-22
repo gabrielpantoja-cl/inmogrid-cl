@@ -31,6 +31,7 @@ export default function ReportMap({ lat, lng, label }: Props) {
         className="h-full w-full"
       >
         <TileLayer
+          className="base-tiles"
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <Marker position={[lat, lng]} icon={PIN_ICON}>

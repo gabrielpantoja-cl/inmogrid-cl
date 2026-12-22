@@ -28,7 +28,7 @@ export default async function DatosPage() {
           profile + posts + threads + comments + contributions + audit_logs
           y devuelva un JSON descargable. Lo dejo como botón disabled para
           no scope-creep ahora pero reservar el espacio en la UI. */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5">
+      <div className="rounded-xl border border-gray-200 bg-card p-5">
         <div className="flex items-start gap-4">
           <div className="shrink-0 w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
             <ArrowDownTrayIcon className="w-5 h-5" />

@@ -80,7 +80,7 @@ export default async function EncuestaAdminPage() {
           { label: 'No, me da lo mismo', value: no, sub: pct(no, total) },
           { label: 'Usuarios registrados', value: vTotal, sub: `${verified.yes} Sí · ${verified.no} No` },
         ].map((t) => (
-          <div key={t.label} className="rounded-lg border border-gray-200 bg-white p-4">
+          <div key={t.label} className="rounded-lg border border-gray-200 bg-card p-4">
             <p className="text-sm text-gray-600">{t.label}</p>
             <p className="text-3xl font-bold tabular-nums text-gray-900">{t.value}</p>
             <p className="text-sm text-gray-500">{t.sub}</p>
@@ -95,7 +95,7 @@ export default async function EncuestaAdminPage() {
         ) : (
           <ul className="space-y-3">
             {comments.map((c) => (
-              <li key={c.id} className="rounded-lg border border-gray-200 bg-white p-4">
+              <li key={c.id} className="rounded-lg border border-gray-200 bg-card p-4">
                 <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-gray-500">
                   <span
                     className={`rounded px-2 py-0.5 font-semibold ${c.choice === 'yes' ? 'bg-primary/20 text-gray-900' : 'bg-gray-200 text-gray-700'}`}

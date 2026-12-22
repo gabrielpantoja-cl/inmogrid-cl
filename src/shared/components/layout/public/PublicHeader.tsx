@@ -53,7 +53,7 @@ export function PublicHeader() {
 
   return (
     <>
-      <nav className="sticky top-[var(--banner-h)] z-40 bg-white border-b border-gray-200 px-4 md:px-8">
+      <nav className="sticky top-[var(--banner-h)] z-40 bg-card border-b border-gray-200 px-4 md:px-8">
         <div className="max-w-6xl mx-auto h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6 min-w-0">
             <Link
@@ -144,7 +144,7 @@ export function PublicHeader() {
         </div>
 
         {mobileOpen && (
-          <div className="md:hidden border-t border-gray-200 bg-white">
+          <div className="md:hidden border-t border-gray-200 bg-card">
             <ul className="max-w-6xl mx-auto py-2">
               {PUBLIC_NAV.map((link) => (
                 <li key={link.href}>

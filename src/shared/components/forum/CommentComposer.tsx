@@ -68,7 +68,7 @@ export function CommentComposer({ threadId }: CommentComposerProps) {
 
   if (!isAuthenticated) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-5 text-center">
+      <div className="rounded-xl border border-gray-200 bg-card p-5 text-center">
         <p className="text-sm text-gray-700 mb-3">
           Inicia sesión para dejar tu comentario.
         </p>

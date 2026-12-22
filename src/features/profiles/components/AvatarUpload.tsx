@@ -91,7 +91,7 @@ export function AvatarUpload({ userId, currentAvatarUrl, fullName }: AvatarUploa
   const initial = (fullName || 'U').trim().charAt(0).toUpperCase() || 'U';
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-6 p-6 bg-white rounded-xl border border-gray-200">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-6 p-6 bg-card rounded-xl border border-gray-200">
       {/* Avatar actual / preview */}
       <div className="relative self-start sm:self-center">
         {previewUrl ? (
@@ -129,7 +129,7 @@ export function AvatarUpload({ userId, currentAvatarUrl, fullName }: AvatarUploa
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-4 py-2 text-sm font-medium text-gray-700 bg-card border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {uploading ? 'Subiendo…' : previewUrl ? 'Cambiar foto' : 'Subir foto'}
           </button>

@@ -102,7 +102,7 @@ export default async function BlogPostPage({ params }: Props) {
   ]);
 
   return (
-    <div className="bg-white">
+    <div className="bg-card">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(postingLd) }}

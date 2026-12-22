@@ -48,7 +48,7 @@ function ProfileUrlBanner({
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white px-5 py-4">
+    <div className="rounded-xl border border-gray-200 bg-card px-5 py-4">
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="flex-1 min-w-0">
           <span className="text-xs font-medium text-gray-500 uppercase tracking-wide block mb-1">
@@ -75,7 +75,7 @@ function ProfileUrlBanner({
             href={profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-lg bg-primary text-gray-900 hover:bg-primary/90 px-3 py-1.5 text-xs font-medium transition-colors"
+            className="rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 px-3 py-1.5 text-xs font-medium transition-colors"
           >
             Ver perfil →
           </a>
@@ -134,14 +134,14 @@ export default function ProfileEditForm({ user }: ProfileEditFormProps) {
           <button
             type="button"
             onClick={() => router.back()}
-            className="px-6 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="px-6 py-2 text-gray-700 bg-card border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="px-6 py-2 text-gray-900 font-semibold bg-primary rounded-lg hover:bg-primary/90 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
+            className="px-6 py-2 text-primary-foreground font-semibold bg-primary rounded-lg hover:bg-primary/90 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
           >
             {loading ? 'Guardando...' : 'Guardar cambios'}
           </button>

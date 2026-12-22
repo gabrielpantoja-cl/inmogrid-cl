@@ -82,7 +82,7 @@ export default function VersionChecker() {
       aria-live="polite"
       className="fixed bottom-4 right-4 z-50 max-w-sm animate-in slide-in-from-bottom-4 fade-in duration-300"
     >
-      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-xl">
+      <div className="rounded-xl border border-gray-200 bg-card p-4 shadow-xl">
         <div className="flex items-start gap-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100">
             <svg

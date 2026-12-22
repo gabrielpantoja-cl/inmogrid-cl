@@ -44,6 +44,8 @@
   --input:                255 229 173;
   --ring:                 239 184 16;
 
+  --chart-grid: #f1f5f9;
+
   --radius: 0.5rem;
 
   /* Espaciado navbar */
@@ -71,6 +73,74 @@
 }
 @media (max-width: 640px) {
   :root { --navbar-height: 56px; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * Modo oscuro (ADR-011). La clase `dark` la pone el script del <head>.
+ * Todo va en `@media screen`: al imprimir rigen los tokens claros.
+ * Las paletas fijas (gray, red...) se definen en tailwind.dark-bridge.ts.
+ * ───────────────────────────────────────────────────────────────────────── */
+@media screen {
+  .dark {
+    color-scheme: dark;
+
+    --background:           26 23 18;     /* #1A1712 — marrón casi negro */
+    --foreground:           237 230 216;  /* #EDE6D8 */
+    --card:                 36 32 25;     /* #242019 */
+    --card-foreground:      237 230 216;
+    --popover:              45 40 31;     /* #2D281F */
+    --popover-foreground:   237 230 216;
+    --muted:                51 44 31;     /* #332C1F */
+    --muted-foreground:     179 169 149;  /* #B3A995 */
+    --accent:               51 44 31;
+    --accent-foreground:    237 230 216;
+    --destructive:          248 113 113;  /* #F87171 */
+    --destructive-foreground: 26 23 18;
+    --border:               61 54 40;     /* #3D3628 */
+    --input:                133 122 98;   /* #857A62 */
+
+    --chart-grid: #3D3628;
+
+    background-color: rgb(var(--background));
+    color: rgb(var(--foreground));
+  }
+
+  /* Campos sin fondo propio: el gris nativo del navegador desentona.
+     `:where` deja que cualquier utilidad bg-* gane. */
+  :where(.dark) :where(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+    background-color: rgb(var(--card));
+  }
+
+  .dark .recharts-cartesian-axis-tick-value { fill: rgb(var(--muted-foreground)); }
+  .dark .recharts-default-tooltip {
+    background-color: rgb(var(--popover)) !important;
+    border-color: rgb(var(--border)) !important;
+  }
+
+  /* Mapas: el filtro va solo en la capa base, para no alterar los puntos. */
+  .dark .base-tiles { filter: invert(1) hue-rotate(180deg) sepia(0.25) brightness(0.9) contrast(0.88); }
+  .dark .leaflet-container { background: rgb(var(--card)); }
+  .dark .leaflet-popup-content-wrapper,
+  .dark .leaflet-popup-tip,
+  .dark .leaflet-bar a {
+    background: rgb(var(--popover));
+    color: rgb(var(--popover-foreground));
+    border-color: rgb(var(--border));
+  }
+  .dark .leaflet-bar a.leaflet-disabled { color: rgb(var(--border-gray-300)); }
+  .dark .leaflet-container .leaflet-bar a:hover,
+  .dark .leaflet-container .leaflet-bar a:focus { background: rgb(var(--muted)); color: rgb(var(--foreground)); }
+  .dark .leaflet-control-geosearch form,
+  .dark .leaflet-control-geosearch button.reset {
+    background: rgb(var(--card));
+    border-color: rgb(var(--border));
+    color: rgb(var(--muted-foreground));
+  }
+  .dark .leaflet-container .leaflet-control-attribution {
+    background: rgb(var(--card) / 0.85);
+    color: rgb(var(--muted-foreground));
+  }
+  .dark .leaflet-container .leaflet-control-attribution a { color: rgb(var(--foreground)); }
 }
 
 /* Base styles */
@@ -303,12 +373,6 @@ img {
 :focus-visible {
   @apply outline-2 outline-primary outline-offset-2;
 }
-
-/* Sin modo oscuro (2026-12-04): el bloque `prefers-color-scheme: dark` que
- * solo oscurecía --background/--foreground dejaba inputs negros y etiquetas
- * invisibles sobre las páginas claras (roadmap P0 #1). El sitio es solo
- * claro; `color-scheme: light` (en :root) evita además que el navegador
- * pinte controles nativos en oscuro. Un modo oscuro real queda en P3. */
 
 /* Utilidades personalizadas */
 .text-balance {

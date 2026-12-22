@@ -72,7 +72,7 @@ export function SearchBar() {
 
   return (
     <div ref={containerRef} className="relative w-full max-w-xl">
-      <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-4 py-2 focus-within:bg-white focus-within:border-gray-300 focus-within:ring-2 focus-within:ring-primary/20 transition-colors">
+      <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-4 py-2 focus-within:bg-card focus-within:border-gray-300 focus-within:ring-2 focus-within:ring-primary/20 transition-colors">
         <MagnifyingGlassIcon className="w-4 h-4 text-gray-400 shrink-0" aria-hidden />
         <input
           type="search"
@@ -103,7 +103,7 @@ export function SearchBar() {
       </div>
 
       {showDropdown && (
-        <div className="absolute left-0 right-0 top-full mt-2 rounded-xl border border-gray-200 bg-white shadow-lg z-50 overflow-hidden">
+        <div className="absolute left-0 right-0 top-full mt-2 rounded-xl border border-gray-200 bg-card shadow-lg z-50 overflow-hidden">
           {loading ? (
             <div className="px-4 py-3 text-sm text-gray-500">Buscando…</div>
           ) : results.length === 0 ? (

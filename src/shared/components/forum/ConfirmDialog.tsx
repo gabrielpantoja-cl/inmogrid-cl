@@ -65,7 +65,7 @@ export function ConfirmDialog({
         className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-default"
         onClick={onClose}
       />
-      <div className="relative w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-xl">
+      <div className="relative w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl bg-card p-6 shadow-xl">
         <h2 className="text-lg font-bold text-gray-900">{title}</h2>
         {description && (
           <p className="mt-2 text-sm text-gray-600">{description}</p>
@@ -75,7 +75,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onClose}
             disabled={confirmDisabled}
-            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+            className="rounded-lg border border-gray-300 bg-card px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
           >
             {cancelLabel}
           </button>

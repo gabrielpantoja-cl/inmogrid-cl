@@ -18,27 +18,27 @@ const ACCENT_STYLES: Record<
   green: {
     border: 'border-2 border-green-200',
     bg: 'bg-gradient-to-r from-green-50 to-emerald-50',
-    iconBg: 'bg-white shadow-sm',
+    iconBg: 'bg-card shadow-sm',
     iconColor: 'text-green-600',
     toggle: 'peer-checked:bg-green-600',
   },
   blue: {
     border: 'border border-gray-200',
-    bg: 'bg-white',
+    bg: 'bg-card',
     iconBg: 'bg-primary/10',
     iconColor: 'text-primary',
     toggle: 'peer-checked:bg-primary',
   },
   yellow: {
     border: 'border border-gray-200',
-    bg: 'bg-white',
+    bg: 'bg-card',
     iconBg: 'bg-yellow-50',
     iconColor: 'text-yellow-600',
     toggle: 'peer-checked:bg-yellow-500',
   },
   purple: {
     border: 'border border-gray-200',
-    bg: 'bg-white',
+    bg: 'bg-card',
     iconBg: 'bg-purple-50',
     iconColor: 'text-purple-600',
     toggle: 'peer-checked:bg-purple-600',
@@ -84,7 +84,7 @@ export function CookieCategoryRow({ category, preferences, onChange, showDetails
           {category.alwaysActive ? (
             <>
               <div className="w-14 h-7 bg-green-500 rounded-full flex items-center justify-end px-1 shadow-inner">
-                <div className="w-5 h-5 bg-white rounded-full shadow-sm" />
+                <div className="w-5 h-5 bg-card rounded-full shadow-sm" />
               </div>
               <span className="text-xs text-green-700 mt-1 font-medium">Activado</span>
             </>

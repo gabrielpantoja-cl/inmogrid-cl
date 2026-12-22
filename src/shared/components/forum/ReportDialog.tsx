@@ -110,7 +110,7 @@ export function ReportDialog({
         className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-default"
         onClick={() => !submitting && onClose()}
       />
-      <div className="relative w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-xl">
+      <div className="relative w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-card p-6 shadow-xl">
         {submitted ? (
           <div className="text-center py-4">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100">
@@ -199,7 +199,7 @@ export function ReportDialog({
                 type="button"
                 onClick={onClose}
                 disabled={submitting}
-                className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                className="rounded-lg border border-gray-300 bg-card px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
               >
                 Cancelar
               </button>

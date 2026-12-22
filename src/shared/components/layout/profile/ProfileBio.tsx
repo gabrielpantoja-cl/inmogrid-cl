@@ -22,7 +22,7 @@ export default function ProfileBio({
   }
 
   return (
-    <section className="rounded-xl bg-white p-6 shadow-md md:p-8">
+    <section className="rounded-xl bg-card p-6 shadow-md md:p-8">
       <h2 className="mb-4 flex items-center gap-2 text-2xl font-bold text-gray-800">
         <span>✨</span> Sobre mí
       </h2>

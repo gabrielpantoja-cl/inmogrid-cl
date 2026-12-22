@@ -113,7 +113,7 @@ export default function BlogPostForm() {
       </div>
 
       {/* Formulario */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="bg-card rounded-xl shadow-sm border border-gray-200 p-6">
         {!preview ? (
           <form className="space-y-6">
             {/* Título */}

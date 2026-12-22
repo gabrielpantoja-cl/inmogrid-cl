@@ -22,6 +22,8 @@ import {
 // accesibles desde el sidebar izquierdo (Privacidad · Términos al fondo)
 // y desde el LoginCard en /auth/login. El componente Footer.tsx se
 // conserva por si una ruta futura lo necesita específico.
+import { ThemeSync } from '@/shared/components/theme/ThemeSync';
+import { THEME_COLOR, THEME_INIT_SCRIPT } from '@/shared/lib/theme';
 import VersionChecker from '@/shared/components/VersionChecker';
 import { PollModal, ShutdownBanner } from '@/features/poll';
 import { organizationJsonLd, websiteJsonLd, serializeJsonLd } from '@/shared/lib/seo/jsonld';
@@ -33,8 +35,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+    { media: '(prefers-color-scheme: light)', color: THEME_COLOR.light },
+    { media: '(prefers-color-scheme: dark)', color: THEME_COLOR.dark },
   ],
 };
 
@@ -130,6 +132,8 @@ export default function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning={true} className={poppins.variable}>
       <head>
+        {/* Tema antes del primer pintado: evita el destello blanco en modo oscuro */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="manifest" href="/manifest.json" />
         {/* JSON-LD: Organization + WebSite (presente en todas las páginas) */}
         <script
@@ -159,6 +163,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`antialiased ${poppins.className}`}>
+        <ThemeSync />
         <CookieConsentProvider>
           {/* Banner permanente de cierre (no descartable) con acceso a la encuesta */}
           <ShutdownBanner />

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { ThemeSelector } from '@/shared/components/theme/ThemeSelector';
 import {
   PowerIcon,
   UserIcon,
@@ -83,7 +84,7 @@ export function AccountMenu({
 
       {isOpen && (
         <div
-          className="absolute right-0 mt-2 w-64 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-[60]"
+          className="absolute right-0 mt-2 w-64 bg-card rounded-md shadow-lg border border-gray-200 py-1 z-[60]"
           role="menu"
         >
           {username && (
@@ -188,6 +189,10 @@ export function AccountMenu({
               */}
             </>
           )}
+
+          <div className="border-t border-gray-100 mt-1 pt-1">
+            <ThemeSelector />
+          </div>
 
           <div className="border-t border-gray-100 mt-1 pt-1">
             <button

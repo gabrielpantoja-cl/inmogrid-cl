@@ -194,7 +194,7 @@ export function ReportsAdminClient({
       )}
 
       {reports.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-xl border border-dashed border-gray-300">
+        <div className="text-center py-16 bg-card rounded-xl border border-dashed border-gray-300">
           <p className="text-gray-500">
             {status === 'pending'
               ? 'No hay reportes pendientes de revisión.'
@@ -267,7 +267,7 @@ function ReportCard({ report, busy, onAction }: CardProps) {
   })();
 
   return (
-    <li className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
+    <li className="bg-card rounded-xl border border-gray-200 p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className={`rounded-full px-2 py-0.5 font-medium ${statusChip}`}>
           {report.status}
@@ -408,7 +408,7 @@ function ReportCard({ report, busy, onAction }: CardProps) {
               type="button"
               disabled={busy}
               onClick={() => onAction(report.id, 'dismissed')}
-              className="rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-60 px-3 py-1.5 text-sm font-medium text-gray-700"
+              className="rounded-lg border border-gray-300 bg-card hover:bg-gray-50 disabled:opacity-60 px-3 py-1.5 text-sm font-medium text-gray-700"
             >
               Descartar
             </button>
@@ -416,7 +416,7 @@ function ReportCard({ report, busy, onAction }: CardProps) {
               type="button"
               disabled={busy}
               onClick={() => onAction(report.id, 'reviewed')}
-              className="rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-60 px-3 py-1.5 text-sm font-medium text-gray-700"
+              className="rounded-lg border border-gray-300 bg-card hover:bg-gray-50 disabled:opacity-60 px-3 py-1.5 text-sm font-medium text-gray-700"
             >
               Marcar revisado
             </button>
@@ -426,7 +426,7 @@ function ReportCard({ report, busy, onAction }: CardProps) {
             type="button"
             disabled={busy}
             onClick={() => onAction(report.id, 'pending')}
-            className="rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-60 px-3 py-1.5 text-sm font-medium text-gray-700"
+            className="rounded-lg border border-gray-300 bg-card hover:bg-gray-50 disabled:opacity-60 px-3 py-1.5 text-sm font-medium text-gray-700"
           >
             Reabrir
           </button>

@@ -460,7 +460,7 @@ export default function BulkContribuirClient() {
             id="bulk-type"
             value={contributionType}
             onChange={(e) => setContributionType(e.target.value as typeof contributionType)}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            className="rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="new">Nuevos registros</option>
             <option value="correction">Correcciones</option>
@@ -478,7 +478,7 @@ export default function BulkContribuirClient() {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+      <div className="overflow-x-auto rounded-lg border border-gray-200 bg-card">
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 sticky top-0">
             <tr>
@@ -585,7 +585,7 @@ export default function BulkContribuirClient() {
           <button
             type="button"
             onClick={addRow}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-card px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             <PlusIcon className="w-4 h-4" />
             Agregar fila
@@ -594,7 +594,7 @@ export default function BulkContribuirClient() {
           <button
             type="button"
             onClick={clearAll}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-card px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Limpiar todo
           </button>
@@ -649,7 +649,7 @@ export default function BulkContribuirClient() {
         </div>
       )}
 
-      <details className="rounded-lg border border-gray-200 bg-white p-3">
+      <details className="rounded-lg border border-gray-200 bg-card p-3">
         <summary className="text-sm font-medium text-gray-700 cursor-pointer">
           Formato esperado de cada columna
         </summary>

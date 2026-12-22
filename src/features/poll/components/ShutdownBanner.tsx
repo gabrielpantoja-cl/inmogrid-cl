@@ -18,7 +18,7 @@ export function ShutdownBanner() {
   return (
     <div
       role="status"
-      className="sticky top-0 z-50 flex h-[var(--banner-h)] w-full items-center justify-center gap-2 overflow-hidden whitespace-nowrap border-b-2 border-gray-900 bg-primary px-3 text-sm font-bold text-gray-900 shadow-md md:text-base"
+      className="sticky top-0 z-50 flex h-[var(--banner-h)] w-full items-center justify-center gap-2 overflow-hidden whitespace-nowrap border-b-2 border-gray-900 bg-primary px-3 text-sm font-bold text-primary-foreground shadow-md md:text-base"
     >
       <AlertTriangle className="h-5 w-5 shrink-0 motion-safe:animate-pulse" aria-hidden="true" />
       <span className="truncate md:hidden">Cierra el 9-abr-2027. ¿Debe seguir?</span>

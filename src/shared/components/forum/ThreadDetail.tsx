@@ -78,7 +78,7 @@ export function ThreadDetail({ thread, comments }: Props) {
         </span>
       </nav>
 
-      <header className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <header className="bg-card rounded-xl border border-gray-200 overflow-hidden">
         <div className="px-6 pt-6">
           <div className="flex items-center gap-2 text-sm text-gray-500 mb-3">
             {thread.author.avatarUrl ? (

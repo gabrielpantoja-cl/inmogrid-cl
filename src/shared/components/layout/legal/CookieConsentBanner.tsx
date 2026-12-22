@@ -64,7 +64,7 @@ export default function CookieConsentBanner() {
           <div className="flex flex-wrap gap-3">
             <Button
               onClick={handleAcceptAll}
-              className="bg-primary hover:bg-primary/90 text-gray-900 font-semibold px-6"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6"
             >
               Aceptar todas
             </Button>

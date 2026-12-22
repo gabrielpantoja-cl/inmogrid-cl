@@ -112,7 +112,7 @@ export default function ContributeModal({ onClose, onSuccess }: Props) {
         tabIndex={-1}
       />
 
-      <div className="relative w-full max-w-lg rounded-xl bg-white shadow-2xl">
+      <div className="relative w-full max-w-lg rounded-xl bg-card shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
           <h2 className="text-lg font-semibold text-gray-900">Contribuir referencial</h2>
@@ -149,7 +149,7 @@ export default function ContributeModal({ onClose, onSuccess }: Props) {
               id="cm-type"
               value={form.contributionType}
               onChange={set('contributionType')}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+              className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
             >
               {CONTRIBUTION_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
@@ -279,7 +279,7 @@ export default function ContributeModal({ onClose, onSuccess }: Props) {
                 id="cm-destino"
                 value={form.destino}
                 onChange={set('destino')}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                className="w-full rounded-lg border border-gray-300 bg-card px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500"
               >
                 <option value="">— sin especificar —</option>
                 {Object.entries(DESTINO_LABELS).map(([code, label]) => (

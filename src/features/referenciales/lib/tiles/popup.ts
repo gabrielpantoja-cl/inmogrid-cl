@@ -61,7 +61,7 @@ export function fichaPunto(p: PuntoTesela, opts: OpcionesFicha, popup: L.Popup):
   if (p.predio) raiz.append(linea(p.predio));
   if (p.monto != null || p.montoUf != null) {
     const partes = [p.monto != null ? montoCLP(p.monto) : null, p.montoUf != null ? `${p.montoUf.toLocaleString('es-CL', { maximumFractionDigits: 2 })} UF` : null];
-    raiz.append(linea(partes.filter(Boolean).join(' · '), 'color:#a16207;font-weight:500'));
+    raiz.append(linea(partes.filter(Boolean).join(' · '), 'color:rgb(var(--text-yellow-700, 161 98 7));font-weight:500'));
   }
   if (p.superficie != null) raiz.append(linea(`Superficie: ${p.superficie.toLocaleString('es-CL')} m²`));
   const dl = destinoLabel(p.destino);
@@ -75,7 +75,7 @@ export function fichaPunto(p: PuntoTesela, opts: OpcionesFicha, popup: L.Popup):
   if (opts.admin && esIdCurada(p.id)) raiz.append(botonDatosCompletos(p.id, popup));
   if (opts.onReport && esIdCurada(p.id)) {
     const b = boton('⚠ Reportar dato dudoso', () => opts.onReport?.(p));
-    b.style.cssText += ';width:100%;margin-top:.5rem;border-color:#fecaca;background:#fef2f2;color:#dc2626;font-weight:500';
+    b.style.cssText += ';width:100%;margin-top:.5rem;border-color:rgb(var(--border-red-200, 254 202 202));background:rgb(var(--bg-red-50, 254 242 242));color:rgb(var(--text-red-600, 220 38 38));font-weight:500';
     raiz.append(b);
   }
   return raiz;
@@ -86,7 +86,7 @@ function boton(texto: string, accion: () => void, deshabilitado = false): HTMLBu
   b.type = 'button';
   b.textContent = texto;
   b.disabled = deshabilitado;
-  b.style.cssText = 'border:1px solid #ccc;border-radius:4px;padding:.15rem .45rem;background:#fff;cursor:pointer;font-size:0.75rem';
+  b.style.cssText = 'border:1px solid rgb(var(--border-gray-300, 204 204 204));border-radius:4px;padding:.15rem .45rem;background:rgb(var(--card));cursor:pointer;font-size:0.75rem';
   L.DomEvent.on(b, 'click', (ev) => {
     L.DomEvent.stop(ev);
     accion();
@@ -146,7 +146,7 @@ function listaApilados(puntos: PuntoTesela[], opts: OpcionesFicha, popup: L.Popu
     ul.style.cssText = 'list-style:none;margin:0;padding:0';
     for (const p of puntos.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA)) {
       const li = document.createElement('li');
-      li.style.cssText = 'padding:.2rem 0;border-top:1px solid #eee;cursor:pointer';
+      li.style.cssText = 'padding:.2rem 0;border-top:1px solid rgb(var(--border-gray-200, 238 238 238));cursor:pointer';
       li.textContent = `${fechaCorta(p)} · ${montoCorto(p)}${p.destino ? ` · ${p.destino}` : ''}${p.rol ? ` · ROL ${p.rol}` : ''}`;
       L.DomEvent.on(li, 'click', (ev) => {
         L.DomEvent.stop(ev);

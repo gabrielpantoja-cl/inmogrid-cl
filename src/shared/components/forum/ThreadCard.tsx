@@ -121,7 +121,7 @@ export function ThreadCard({ thread }: { thread: ThreadListItem }) {
   return (
     <article
       id={`thread-${thread.id}`}
-      className="bg-white rounded-xl border border-gray-200 hover:border-gray-300 transition-colors overflow-hidden scroll-mt-20"
+      className="bg-card rounded-xl border border-gray-200 hover:border-gray-300 transition-colors overflow-hidden scroll-mt-20"
     >
       <div className="px-5 pt-4 pb-3">
         {/* Header — autor + timestamp + menú */}

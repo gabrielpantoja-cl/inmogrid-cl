@@ -56,7 +56,7 @@ export function DialogClient({ open, onClose, title, description, buttons }: Dia
       />
       
       {/* Dialog content */}
-      <div className="relative w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+      <div className="relative w-full max-w-md rounded-lg bg-card p-6 shadow-lg">
         <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
         <p className="mt-2 text-gray-600">{description}</p>
         

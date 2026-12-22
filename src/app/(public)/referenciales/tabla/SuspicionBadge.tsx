@@ -50,7 +50,7 @@ export default function SuspicionBadge({ suspicion, onReport }: Props) {
         >
           <span aria-hidden>⚠</span>
           <span>{styles.label}</span>
-          <span className="ml-0.5 rounded-full bg-white/60 px-1 text-[10px]">
+          <span className="ml-0.5 rounded-full bg-card/60 px-1 text-[10px]">
             {suspicion.flags.length}
           </span>
         </button>

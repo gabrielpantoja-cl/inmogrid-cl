@@ -34,7 +34,7 @@ export default function Error({
   return (
     <html lang="es">
       <body>
-        <main className="flex min-h-screen flex-col items-center justify-center p-6 bg-gray-50">
+        <main className="flex min-h-screen flex-col items-center justify-center p-6 bg-gray-50 dark:bg-background">
           <div className="max-w-2xl w-full space-y-8 text-center">
             {/* Icono de error */}
             <div className="flex justify-center">

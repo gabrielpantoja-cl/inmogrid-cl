@@ -212,7 +212,7 @@ export function UfWidget() {
     // widget no cambie de ancho y el buscador no salte.
     return (
       <div className="hidden lg:block" aria-hidden="true">
-        <div className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 animate-pulse">
+        <div className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-card px-3 py-1.5 animate-pulse">
           <span className="text-[10px] font-bold tracking-wider text-gray-300 uppercase">UF</span>
           <NumberSlot reserve={UF_WIDTH_TEMPLATE}>
             <span className="inline-block h-3 w-full rounded bg-gray-200 align-middle" />
@@ -226,7 +226,7 @@ export function UfWidget() {
 
   const cambioPct = data.cambio?.porcentaje ?? 0;
   const trendColor =
-    cambioPct > 0.001 ? '#16a34a' : cambioPct < -0.001 ? '#dc2626' : '#6b7280';
+    cambioPct > 0.001 ? 'rgb(var(--text-green-600, 22 163 74))' : cambioPct < -0.001 ? 'rgb(var(--text-red-600, 220 38 38))' : 'rgb(var(--text-gray-500, 107 114 128))';
   const TrendIcon =
     cambioPct > 0.001
       ? ArrowTrendingUpIcon
@@ -241,7 +241,7 @@ export function UfWidget() {
         onClick={() => setTooltipOpen((v) => !v)}
         aria-expanded={tooltipOpen}
         aria-label={`Valor UF ${formatCLP(data.valor)}`}
-        className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 px-3 py-1.5 transition-colors"
+        className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-card hover:bg-gray-50 px-3 py-1.5 transition-colors"
       >
         <span className="text-[10px] font-bold tracking-wider text-gray-500 uppercase">UF</span>
         <NumberSlot reserve={formatCLP(data.valor)}>
@@ -254,7 +254,7 @@ export function UfWidget() {
       {tooltipOpen && (
         <div
           role="tooltip"
-          className="absolute right-0 mt-2 w-72 rounded-lg border border-gray-200 bg-white p-4 shadow-lg z-50"
+          className="absolute right-0 mt-2 w-72 rounded-lg border border-gray-200 bg-card p-4 shadow-lg z-50"
         >
           <div className="flex items-baseline justify-between mb-2">
             <span className="text-xs font-bold tracking-wider text-gray-500 uppercase">

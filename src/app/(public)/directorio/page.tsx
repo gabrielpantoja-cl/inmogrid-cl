@@ -170,7 +170,7 @@ async function ProfesionalesSection() {
               <Link
                 key={profile.id}
                 href={`/${profile.username}`}
-                className="flex items-start gap-3 rounded-lg border border-gray-200 bg-white p-4 hover:border-primary/50 hover:shadow-sm transition-all"
+                className="flex items-start gap-3 rounded-lg border border-gray-200 bg-card p-4 hover:border-primary/50 hover:shadow-sm transition-all"
               >
                 {profile.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -218,7 +218,7 @@ async function ProfesionalesSection() {
               <Link
                 key={post.id}
                 href={`/blog/${post.slug}`}
-                className="block rounded-lg border border-gray-200 bg-white p-4 hover:border-primary/50 hover:shadow-sm transition-all"
+                className="block rounded-lg border border-gray-200 bg-card p-4 hover:border-primary/50 hover:shadow-sm transition-all"
               >
                 <h3 className="font-medium text-gray-900">{post.title}</h3>
                 {post.excerpt && (

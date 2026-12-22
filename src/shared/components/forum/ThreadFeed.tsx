@@ -176,7 +176,7 @@ export function ThreadFeed({
       {/* Header sticky con tabs + tag activo. Usamos el mismo container del
           feed para que en mobile sea full-width y en desktop se alinee con
           las cards. */}
-      <div className="sticky top-[calc(3.5rem+var(--banner-h))] z-20 -mx-4 md:-mx-6 px-4 md:px-6 bg-gray-50/95 backdrop-blur supports-[backdrop-filter]:bg-gray-50/80">
+      <div className="sticky top-[calc(3.5rem+var(--banner-h))] z-20 -mx-4 md:-mx-6 px-4 md:px-6 bg-gray-50/95 backdrop-blur supports-[backdrop-filter]:bg-gray-50/80 dark:bg-background/95 dark:supports-[backdrop-filter]:bg-background/80">
         <div className="flex items-end justify-between gap-3 py-3">
           <div className="min-w-0">
             <h1 className="text-base font-bold text-gray-900 leading-tight">
@@ -233,7 +233,7 @@ export function ThreadFeed({
           {[...Array(4)].map((_, i) => (
             <div
               key={i}
-              className="bg-white rounded-xl border border-gray-200 p-5 animate-pulse"
+              className="bg-card rounded-xl border border-gray-200 p-5 animate-pulse"
             >
               <div className="h-3 bg-gray-100 rounded w-40 mb-3" />
               <div className="h-5 bg-gray-200 rounded w-3/4 mb-2" />
@@ -243,7 +243,7 @@ export function ThreadFeed({
           ))}
         </div>
       ) : threads.length === 0 ? (
-        <div className="text-center py-16 bg-white rounded-xl border border-dashed border-gray-300">
+        <div className="text-center py-16 bg-card rounded-xl border border-dashed border-gray-300">
           <p className="text-gray-500">
             {activeTag
               ? `No hay hilos con #${activeTag} todavía.`

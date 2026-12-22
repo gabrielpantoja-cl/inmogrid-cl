@@ -1,7 +1,10 @@
+import plugin from 'tailwindcss/plugin';
 import animate from 'tailwindcss-animate';
+import { bridge, bridgeVars } from './tailwind.dark-bridge';
 
 const config = {
-  darkMode: ['class'],
+  // Solo en pantalla: el informe de tasación se imprime siempre en claro.
+  darkMode: ['variant', '@media screen { &:is(.dark *) }'],
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -67,6 +70,12 @@ const config = {
         input:  'rgb(var(--input) / <alpha-value>)',
         ring:   'rgb(var(--ring) / <alpha-value>)',
       },
+      // Paletas fijas (gray, red...) con versión oscura. Ver tailwind.dark-bridge.ts.
+      textColor: bridge('text'),
+      placeholderColor: bridge('text'),
+      backgroundColor: bridge('bg'),
+      gradientColorStops: bridge('bg'),
+      borderColor: bridge('border'),
       fontFamily: {
         sans:    ['var(--font-poppins)', 'Poppins', 'system-ui', 'sans-serif'],
         heading: ['var(--font-poppins)', 'Poppins', 'system-ui', 'sans-serif'],
@@ -139,7 +148,10 @@ const config = {
       },
     }
   },
-  plugins: [animate],
+  plugins: [
+    animate,
+    plugin(({ addBase }) => addBase({ '@media screen': { '.dark': bridgeVars() } })),
+  ],
   // Configuración adicional para purgar estilos no utilizados
   safelist: [
     'text-xs',

@@ -68,14 +68,14 @@ export default function ReferencialesClient({ isAuthenticated }: Props) {
           {isAuthenticated && (
             <Link
               href="/referenciales/mis-aportes"
-              className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+              className="rounded-lg border border-gray-300 bg-card px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
             >
               Mis aportes
             </Link>
           )}
           <button
             onClick={handleContributeClick}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm hover:bg-primary/90"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
           >
             + Contribuir
           </button>

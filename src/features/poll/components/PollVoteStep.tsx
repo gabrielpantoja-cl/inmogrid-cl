@@ -56,7 +56,7 @@ export function PollVoteStep({ onVote, submitting, currentVote }: Props) {
               <span
                 aria-hidden="true"
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                  checked ? 'border-primary bg-primary text-gray-900' : 'border-neutral-500'
+                  checked ? 'border-primary bg-primary text-primary-foreground' : 'border-neutral-500'
                 }`}
               >
                 {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
@@ -70,7 +70,7 @@ export function PollVoteStep({ onVote, submitting, currentVote }: Props) {
       <button
         type="submit"
         disabled={!selected || unchanged || submitting}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40 md:text-base"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40 md:text-base"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         {submitting ? 'Enviando…' : currentVote ? 'Cambiar mi voto' : 'Enviar mi voto'}

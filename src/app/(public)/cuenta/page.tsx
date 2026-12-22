@@ -40,7 +40,7 @@ export default async function CuentaGeneralPage() {
         </p>
       </div>
 
-      <dl className="rounded-xl border border-gray-200 bg-white divide-y divide-gray-100">
+      <dl className="rounded-xl border border-gray-200 bg-card divide-y divide-gray-100">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 px-5 py-4">
           <dt className="text-sm font-medium text-gray-500">Email</dt>
           <dd className="sm:col-span-2 text-sm text-gray-900 font-mono">
@@ -52,7 +52,7 @@ export default async function CuentaGeneralPage() {
           <dd className="sm:col-span-2 text-sm text-gray-900 capitalize flex items-center gap-2">
             <span
               aria-hidden
-              className="inline-flex items-center justify-center w-5 h-5 rounded bg-white border border-gray-200 text-xs font-bold"
+              className="inline-flex items-center justify-center w-5 h-5 rounded bg-card border border-gray-200 text-xs font-bold"
             >
               G
             </span>

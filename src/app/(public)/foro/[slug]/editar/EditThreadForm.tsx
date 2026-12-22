@@ -84,7 +84,7 @@ export function EditThreadForm({ threadId, slug, initial }: Props) {
           onChange={(e) => setTitle(e.target.value)}
           maxLength={200}
           required
-          className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="w-full rounded-xl border border-gray-300 bg-card px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
         />
       </div>
 
@@ -120,7 +120,7 @@ export function EditThreadForm({ threadId, slug, initial }: Props) {
           type="text"
           value={tagsRaw}
           onChange={(e) => setTagsRaw(e.target.value)}
-          className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="w-full rounded-xl border border-gray-300 bg-card px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
         />
       </div>
 

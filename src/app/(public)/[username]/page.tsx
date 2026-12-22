@@ -101,7 +101,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
   ]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-background">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(personLd) }}
@@ -135,7 +135,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
 
         {/* Social Links */}
         {profile.externalLinks && (
-          <div className="mb-12 rounded-xl bg-white p-6 shadow-md md:p-8">
+          <div className="mb-12 rounded-xl bg-card p-6 shadow-md md:p-8">
             <h2 className="mb-4 text-xl font-bold text-gray-800">
               📬 Contacto y redes
             </h2>
@@ -168,7 +168,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
                 <Link
                   key={thread.id}
                   href={`/foro/${thread.slug}`}
-                  className="block rounded-xl bg-white p-5 shadow-sm border border-gray-100 transition-all hover:shadow-md hover:border-green-200"
+                  className="block rounded-xl bg-card p-5 shadow-sm border border-gray-100 transition-all hover:shadow-md hover:border-green-200"
                 >
                   <h3 className="font-semibold text-gray-900 mb-1">{thread.title}</h3>
                   {thread.contentText && (

@@ -39,6 +39,7 @@ Esta carpeta contiene la documentación pública del proyecto. Si vas a contribu
 | [ADR-008](adr/ADR-008-role-based-access.md) | Role-based access control — admin/user split para foro vs. blog | Accepted |
 | [ADR-009](adr/ADR-009-unified-app-shell.md) | AppShell unificado — misma navegación pública y autenticada | Accepted |
 | [ADR-010](adr/ADR-010-forum-engagement.md) | Forum engagement — likes, bookmarks, share, comentario inline, replies anidadas, menciones, notifs, reportes | Accepted |
+| [ADR-011](adr/ADR-011-dark-mode.md) | Modo oscuro — puente de paletas, preferencia en el navegador, script anti-destello | Accepted |
 
 Los ADR numerados que falten (002) nunca se escribieron o fueron retirados; la numeración se mantiene monotónica.
 
