@@ -4,6 +4,11 @@ export interface AppraisalInput {
   comuna: string;
   destino: string;
   direccion?: string;
+  /** Rol SII (manzana-predio), si la persona lo conoce o lo eligió del catastro */
+  rol?: string;
+  /** Punto marcado en el mapa ("mi ubicación"); si viene, reemplaza la geocodificación de la dirección */
+  lat?: number;
+  lng?: number;
   superficieTerreno?: number;
   superficieConstruida?: number;
   anoConstruccion?: number;

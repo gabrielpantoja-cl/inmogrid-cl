@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { Button } from '@/shared/components/ui/primitives/button';
 import { Input } from '@/shared/components/ui/primitives/input';
 import { Label } from '@/shared/components/ui/primitives/label';
-import ComunaAutocomplete from '@/shared/components/ui/forms/ComunaAutocomplete';
 import { DESTINO_LABELS } from '../lib/destino';
 import { QUALITY_LABELS, CONSERVATION_LABELS, DISPOSITION_LABELS } from '../lib/coeficientes';
 import type { AppraisalInput } from '../lib/types';
+import { normalizarRol, type PredioCatastro } from '../lib/catastro';
+import { PredioSection } from './PredioSection';
 
 const DESTINOS_TASABLES = ['H', 'W', 'C', 'O', 'Z', 'L', 'I', 'A', 'B', 'F'] as const;
 
@@ -24,47 +25,42 @@ export default function AppraisalForm({ onSubmit, isLoading }: Props) {
     estadoConservacion: 'STATE_2',
   });
 
+  const [predioSii, setPredioSii] = useState<PredioCatastro | null>(null);
+  const [punto, setPunto] = useState<{ lat: number; lng: number } | null>(null);
+
   const set = <K extends keyof AppraisalInput>(k: K, v: AppraisalInput[K] | undefined) =>
     setForm((prev) => ({ ...prev, [k]: v }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.comuna || !form.destino) return;
-    onSubmit(form as AppraisalInput);
+    // Lo que la persona escribe se respeta; el servidor completa con el SII sólo lo que quede en blanco
+    const rol = predioSii?.rol ?? normalizarRol(form.rol) ?? undefined;
+    onSubmit({
+      ...(form as AppraisalInput),
+      comuna: predioSii?.comuna ?? form.comuna,
+      rol,
+      lat: punto?.lat,
+      lng: punto?.lng,
+    });
   };
+
+  const sii = (v: number | null | undefined, ejemplo: string) =>
+    v ? `SII: ${v.toLocaleString('es-CL')} m²` : ejemplo;
 
   const isMixto = form.destino === 'H';
   const isTerreno = ['W', 'A', 'B', 'F'].includes(form.destino ?? '');
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Comuna */}
-      <div className="space-y-1.5">
-        <Label htmlFor="comuna">Comuna</Label>
-        <ComunaAutocomplete
-          value={form.comuna ?? ''}
-          onChange={(v) => set('comuna', v)}
-          placeholder="Ej: Talca, Santiago, Viña del Mar..."
-        />
-      </div>
-
-      {/* Dirección (opcional) */}
-      <div className="space-y-1.5">
-        <Label htmlFor="direccion">
-          Dirección
-          <span className="ml-1 text-muted-foreground">(opcional — calle y número)</span>
-        </Label>
-        <Input
-          id="direccion"
-          type="text"
-          placeholder="Ej: Av. Providencia 1234, depto 501"
-          value={form.direccion ?? ''}
-          onChange={(e) => set('direccion', e.target.value || undefined)}
-        />
-        <p className="text-xs text-muted-foreground">
-          Con una dirección exacta se comparan las ventas más cercanas (hasta 5 km). Sin dirección se usa toda la comuna y la estimación es menos precisa.
-        </p>
-      </div>
+      <PredioSection
+        form={form}
+        set={set}
+        predioSii={predioSii}
+        setPredioSii={setPredioSii}
+        punto={punto}
+        setPunto={setPunto}
+      />
 
       {/* Destino (tipo de propiedad) */}
       <div className="space-y-1.5">
@@ -93,7 +89,7 @@ export default function AppraisalForm({ onSubmit, isLoading }: Props) {
               type="number"
               min={1}
               step="any"
-              placeholder="Ej: 300"
+              placeholder={sii(predioSii?.superficieTerreno, 'Ej: 300')}
               value={form.superficieTerreno ?? ''}
               onChange={(e) =>
                 set('superficieTerreno', e.target.value ? parseFloat(e.target.value) : undefined)
@@ -111,7 +107,7 @@ export default function AppraisalForm({ onSubmit, isLoading }: Props) {
               type="number"
               min={1}
               step="any"
-              placeholder="Ej: 120"
+              placeholder={sii(predioSii?.superficieConstruida, 'Ej: 120')}
               value={form.superficieConstruida ?? ''}
               onChange={(e) =>
                 set('superficieConstruida', e.target.value ? parseFloat(e.target.value) : undefined)
@@ -122,7 +118,8 @@ export default function AppraisalForm({ onSubmit, isLoading }: Props) {
         {isMixto && (
           <p className="text-xs text-muted-foreground sm:col-span-2">
             Casa: indica terreno y construida. Departamento: sólo la construida. Sitio sin construir:
-            sólo el terreno. Así se compara sólo con ventas del mismo tipo.
+            sólo el terreno. Si las dejas en blanco y el predio está en el catastro del SII, se usan
+            las superficies del SII.
           </p>
         )}
       </div>

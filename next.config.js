@@ -90,7 +90,7 @@ const nextConfig = {
       default-src 'self';
       script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com https://vercel.live;
       style-src 'self' 'unsafe-inline';
-      img-src 'self' blob: data: https://*.googleusercontent.com https://*.tile.openstreetmap.org https://inmogrid.cl https://www.inmogrid.cl https://images.unsplash.com https://ui-avatars.com https://*.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://images.inmogrid.cl https://*.r2.dev;
+      img-src 'self' blob: data: https://*.googleusercontent.com https://*.tile.openstreetmap.org https://server.arcgisonline.com https://inmogrid.cl https://www.inmogrid.cl https://images.unsplash.com https://ui-avatars.com https://*.supabase.co https://www.googletagmanager.com https://www.google-analytics.com https://images.inmogrid.cl https://*.r2.dev;
       font-src 'self' data:;
       object-src 'none';
       base-uri 'self';

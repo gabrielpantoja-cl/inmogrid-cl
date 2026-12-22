@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { corsHeaders, handleOptions } from '@/shared/lib/cors';
 import { applyRateLimit } from '@/shared/lib/ratelimit';
-import { tasarInmueble } from '@/features/tasacion/lib/servicio';
+import { tasarInmueble, completarConCatastro } from '@/features/tasacion/lib/servicio';
 import { definirSegmento } from '@/features/tasacion/lib/calculator';
 
 export async function OPTIONS() {
@@ -13,6 +13,9 @@ const PreviewSchema = z.object({
   comuna: z.string().min(2).max(100),
   destino: z.enum(['H', 'W', 'C', 'O', 'Z', 'L', 'I', 'A', 'B', 'F']),
   direccion: z.string().max(200).optional(),
+  rol: z.string().max(20).optional(),
+  lat: z.number().min(-56).max(-17).optional(),
+  lng: z.number().min(-110).max(-66).optional(),
   superficieTerreno: z.number().positive().max(1_000_000).optional(),
   superficieConstruida: z.number().positive().max(100_000).optional(),
   anoConstruccion: z.number().min(1900).max(new Date().getFullYear()).optional(),
@@ -46,19 +49,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const input = parsed.data;
+    const { input, catastro, busqueda } = await completarConCatastro(parsed.data);
 
     if (!definirSegmento(input)) {
+      const falta =
+        input.destino === 'H'
+          ? 'Indica la superficie construida (y el terreno si es casa)'
+          : ['W', 'A', 'B', 'F'].includes(input.destino)
+            ? 'Indica la superficie del terreno'
+            : 'Indica la superficie construida';
+      const pista =
+        busqueda?.estado === 'varios'
+          ? ' En el catastro del SII hay varias propiedades en esa dirección: elige la tuya en el formulario o agrega el departamento.'
+          : busqueda
+            ? ' No encontramos esta propiedad en el catastro del SII.'
+            : '';
       return NextResponse.json(
-        {
-          success: false,
-          error:
-            input.destino === 'H'
-              ? 'Indica la superficie construida (y el terreno si es casa)'
-              : ['W', 'A', 'B', 'F'].includes(input.destino)
-                ? 'Indica la superficie del terreno'
-                : 'Indica la superficie construida',
-        },
+        { success: false, error: `${falta}.${pista}`.replace('..', '.') },
         { status: 400, headers: corsHeaders() }
       );
     }
@@ -95,6 +102,7 @@ export async function POST(request: NextRequest) {
           ...resumenSinComps,
           comparablesUsados: resultado.comparablesUsados,
           comparables: comparablesSanitizados,
+          ...(catastro && { catastro }),
           ...(geocode && { lat: geocode.lat, lng: geocode.lng, geocodeLabel: geocode.label }),
         },
         meta: {

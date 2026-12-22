@@ -2,13 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getUser } from '@/shared/lib/supabase/auth';
 import prisma from '@/shared/lib/prisma';
-import { tasarInmueble } from '@/features/tasacion/lib/servicio';
+import { tasarInmueble, completarConCatastro } from '@/features/tasacion/lib/servicio';
 import { definirSegmento } from '@/features/tasacion/lib/calculator';
 
 const AppraisalInputSchema = z.object({
   comuna: z.string().min(2).max(100),
   destino: z.enum(['H', 'W', 'C', 'O', 'Z', 'L', 'I', 'A', 'B', 'F']),
   direccion: z.string().max(200).optional(),
+  rol: z.string().max(20).optional(),
+  lat: z.number().min(-56).max(-17).optional(),
+  lng: z.number().min(-110).max(-66).optional(),
   superficieTerreno: z.number().positive().max(1_000_000).optional(),
   superficieConstruida: z.number().positive().max(100_000).optional(),
   anoConstruccion: z.number().min(1900).max(new Date().getFullYear()).optional(),
@@ -64,10 +67,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const input = parsed.data;
+    const { input, catastro, busqueda } = await completarConCatastro(parsed.data);
     if (!definirSegmento(input)) {
       return NextResponse.json(
-        { error: 'Falta la superficie necesaria para este tipo de propiedad' },
+        {
+          error:
+            busqueda?.estado === 'varios'
+              ? 'Falta la superficie: hay varias propiedades en esa dirección en el catastro del SII'
+              : 'Falta la superficie necesaria para este tipo de propiedad',
+        },
         { status: 400 }
       );
     }
@@ -106,6 +114,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       id: appraisal.id,
       resultado,
+      ...(catastro && { catastro }),
     }, { status: 201 });
   } catch (err) {
     console.error('[api/tasacion POST]', err);

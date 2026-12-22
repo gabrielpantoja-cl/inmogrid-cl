@@ -6,6 +6,7 @@ import type { QualityType, ConservationStateType, DispositionType } from '../lib
 import { QUALITY_LABELS, CONSERVATION_LABELS, DISPOSITION_LABELS } from '../lib/coeficientes';
 import { destinoLabel } from '../lib/destino';
 import ComparablesTable from './ComparablesTable';
+import type { DatoCatastroUsado } from '../lib/catastro';
 
 const ReportMap = dynamic(() => import('./ReportMap'), { ssr: false });
 
@@ -23,6 +24,8 @@ interface Props {
     superficieConstruida?: number;
   };
   geocode?: { lat: number; lng: number; label?: string };
+  /** Superficies que se completaron con el catastro SII porque se dejaron en blanco */
+  catastro?: DatoCatastroUsado | null;
   onReset?: () => void;
 }
 
@@ -61,7 +64,7 @@ function formatPct(v: number, decimales = 0): string {
   return `${v > 0 ? '+' : ''}${v.toLocaleString('es-CL', { maximumFractionDigits: decimales })}%`;
 }
 
-export default function AppraisalResult({ resultado, input, geocode, onReset }: Props) {
+export default function AppraisalResult({ resultado, input, geocode, catastro, onReset }: Props) {
   const confianzaClass = CONFIANZA_COLORS[resultado.nivelConfianza] ?? '';
   const hoy = new Date().toLocaleDateString('es-CL', {
     year: 'numeric',
@@ -109,13 +112,17 @@ export default function AppraisalResult({ resultado, input, geocode, onReset }: 
           {input.superficieTerreno && (
             <Dato
               label="Sup. terreno"
-              value={`${input.superficieTerreno.toLocaleString('es-CL')} m²`}
+              value={`${input.superficieTerreno.toLocaleString('es-CL')} m²${
+                catastro?.completados.includes('superficieTerreno') ? ' (SII)' : ''
+              }`}
             />
           )}
           {input.superficieConstruida && (
             <Dato
               label="Sup. construida"
-              value={`${input.superficieConstruida.toLocaleString('es-CL')} m²`}
+              value={`${input.superficieConstruida.toLocaleString('es-CL')} m²${
+                catastro?.completados.includes('superficieConstruida') ? ' (SII)' : ''
+              }`}
             />
           )}
           {input.anoConstruccion && <Dato label="Año construcción" value={String(input.anoConstruccion)} />}
@@ -127,6 +134,13 @@ export default function AppraisalResult({ resultado, input, geocode, onReset }: 
             <Dato label="Disposición" value={DISPOSITION_LABELS[input.disposicion]} />
           )}
         </div>
+        {catastro && catastro.completados.length > 0 && (
+          <p className="mt-2 text-xs text-muted-foreground">
+            (SII): superficie tomada del catastro del SII, rol {catastro.rol} ({catastro.direccion})
+            {catastro.anio ? `, registrada en la venta de ${catastro.anio}` : ''}, porque se dejó en
+            blanco. Si la propiedad tiene ampliaciones, vuelve a tasar con la superficie real.
+          </p>
+        )}
       </section>
 
       {/* ── Mapa de ubicación ── */}

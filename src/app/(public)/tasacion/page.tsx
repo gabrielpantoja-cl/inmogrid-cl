@@ -4,6 +4,7 @@ import { useState } from 'react';
 import AppraisalForm from '@/features/tasacion/components/AppraisalForm';
 import AppraisalResult from '@/features/tasacion/components/AppraisalResult';
 import type { AppraisalInput, AppraisalResult as TasacionResult } from '@/features/tasacion/lib/types';
+import type { DatoCatastroUsado } from '@/features/tasacion/lib/catastro';
 
 export default function TasacionPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -11,6 +12,7 @@ export default function TasacionPage() {
   const [inputActual, setInputActual] = useState<AppraisalInput | null>(null);
   const [geocode, setGeocode] = useState<{ lat: number; lng: number; label?: string } | undefined>();
   const [error, setError] = useState<string | null>(null);
+  const [catastro, setCatastro] = useState<DatoCatastroUsado | null>(null);
 
   const handleSubmit = async (data: AppraisalInput) => {
     setIsLoading(true);
@@ -35,9 +37,20 @@ export default function TasacionPage() {
         return;
       }
 
-      const { lat, lng, geocodeLabel, ...resultadoData } = json.data;
+      const { lat, lng, geocodeLabel, catastro: datoSii, ...resultadoData } = json.data;
       setResultado(resultadoData);
-      setInputActual(data);
+      // Superficies en blanco que el servidor completó con el catastro SII
+      const sii = (datoSii ?? null) as DatoCatastroUsado | null;
+      setCatastro(sii);
+      setInputActual({
+        ...data,
+        ...(sii?.completados.includes('superficieTerreno') && {
+          superficieTerreno: sii.superficieTerreno ?? undefined,
+        }),
+        ...(sii?.completados.includes('superficieConstruida') && {
+          superficieConstruida: sii.superficieConstruida ?? undefined,
+        }),
+      });
 
       if (lat != null && lng != null) {
         setGeocode({ lat, lng, label: geocodeLabel });
@@ -64,10 +77,12 @@ export default function TasacionPage() {
           resultado={resultado}
           input={inputActual}
           geocode={geocode}
+          catastro={catastro}
           onReset={() => {
             setResultado(null);
             setInputActual(null);
             setGeocode(undefined);
+            setCatastro(null);
           }}
         />
       ) : (

@@ -570,3 +570,112 @@ export async function queryReferencialStats(): Promise<{
       : new Date().toISOString(),
   };
 }
+
+// ── Catastro SII para la tasación ────────────────────────────────────────────
+
+/**
+ * Datos catastrales (SII) de un rol tal como quedaron en `referenciales`:
+ * superficies y destino del ROL principal al momento de la venta registrada.
+ * Sin montos ni partes: sólo lo que el SII publica del predio.
+ */
+export interface CatastroRow {
+  comuna: string | null;
+  rol: string | null;
+  predio: string | null;
+  destino: string | null;
+  superficieTerreno: number | null;
+  superficieConstruida: number | null;
+  anio: number | null;
+  lat: number | null;
+  lng: number | null;
+  distanciaM: number | null;
+}
+
+function toCatastroRow(r: Record<string, unknown>): CatastroRow {
+  const num = (v: unknown) => (v == null ? null : Number(v));
+  return {
+    comuna: (r.comuna as string | null) ?? null,
+    rol: (r.rol as string | null) ?? null,
+    predio: (r.predio as string | null) ?? null,
+    destino: (r.destino as string | null) ?? null,
+    superficieTerreno: num(r.superficieTerreno),
+    superficieConstruida: num(r.superficieConstruida),
+    anio: num(r.anio),
+    lat: num(r.lat),
+    lng: num(r.lng),
+    distanciaM: num(r.distancia_m),
+  };
+}
+
+function columnasCatastro(sql: ReturnType<typeof getNeonDb>) {
+  return sql`
+    r.comuna, r.rol, r.predio, r.destino,
+    r."superficieTerreno", r."superficieConstruida", r.anio,
+    COALESCE(ST_Y(r.geom), r.lat) AS lat, COALESCE(ST_X(r.geom), r.lng) AS lng
+  `;
+}
+
+/** Registros de un rol en una comuna, del más reciente al más antiguo. */
+export async function queryCatastroPorRol(comuna: string, rol: string): Promise<CatastroRow[]> {
+  const sql = getNeonDb();
+  const rows = await sql`
+    SELECT ${columnasCatastro(sql)}, NULL::float8 AS distancia_m
+    FROM neon_mirror.referenciales r
+    WHERE LOWER(r.comuna) = LOWER(${comuna}) AND r.rol = ${rol}
+    ORDER BY r.fechaescritura DESC NULLS LAST
+    LIMIT 20
+  `;
+  return rows.map(toCatastroRow);
+}
+
+/**
+ * Registros cuya dirección SII (`predio`) contiene alguna palabra de la calle
+ * seguida del número. `palabras` y `numero` llegan normalizados (A-Z, 0-9),
+ * así que pueden ir dentro de la expresión regular sin escapar.
+ */
+export async function queryCatastroPorDireccion(
+  comuna: string,
+  palabras: string[],
+  numero: string
+): Promise<CatastroRow[]> {
+  const validas = palabras.filter((p) => /^[A-Z0-9]+$/.test(p)).slice(0, 5);
+  if (validas.length === 0 || !/^[0-9]+$/.test(numero)) return [];
+  const patron = `\\m(${validas.join('|')}).*\\m${numero}\\M`;
+  const sql = getNeonDb();
+  const rows = await sql`
+    SELECT ${columnasCatastro(sql)}, NULL::float8 AS distancia_m
+    FROM neon_mirror.referenciales r
+    WHERE LOWER(r.comuna) = LOWER(${comuna})
+      AND translate(upper(r.predio), 'ÁÉÍÓÚÜÑ', 'AEIOUUN') ~ ${patron}
+    ORDER BY r.fechaescritura DESC NULLS LAST
+    LIMIT 200
+  `;
+  return rows.map(toCatastroRow);
+}
+
+/** Registros con coordenada a menos de `radioM` metros del punto, del más cercano al más lejano. */
+export async function queryCatastroCercano(
+  lat: number,
+  lng: number,
+  radioM = 60,
+  limite = 200
+): Promise<CatastroRow[]> {
+  const sql = getNeonDb();
+  const dLat = radioM / 111_320;
+  const dLng = radioM / (111_320 * Math.max(0.1, Math.cos((lat * Math.PI) / 180)));
+  const rows = await sql`
+    SELECT * FROM (
+      SELECT ${columnasCatastro(sql)},
+        ST_DistanceSphere(r.geom, ST_SetSRID(ST_MakePoint(${lng}::float8, ${lat}::float8), 4326)) AS distancia_m,
+        r.fechaescritura
+      FROM neon_mirror.referenciales r
+      WHERE r.geom && ST_MakeEnvelope(
+          ${lng - dLng}::float8, ${lat - dLat}::float8,
+          ${lng + dLng}::float8, ${lat + dLat}::float8, 4326)
+    ) c
+    WHERE c.distancia_m <= ${radioM}
+    ORDER BY c.distancia_m, c.fechaescritura DESC NULLS LAST
+    LIMIT ${limite}
+  `;
+  return rows.map(toCatastroRow);
+}

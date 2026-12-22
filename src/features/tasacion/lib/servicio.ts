@@ -1,6 +1,8 @@
 import { queryComparables } from '@/shared/lib/queries/referenciales';
 import { calcularTasacion, definirSegmento } from './calculator';
 import type { AppraisalInput, AppraisalResult } from './types';
+import { buscarCatastro } from './catastro-servicio';
+import { completarSuperficies, type BusquedaCatastro, type DatoCatastroUsado } from './catastro';
 
 /** Años hacia atrás que se consideran (los recientes pesan más). */
 const ANIOS_VENTANA = 4;
@@ -81,7 +83,14 @@ export async function tasarInmueble(input: AppraisalInput): Promise<ResultadoSer
   } as const;
 
   let geocode: ResultadoServicio['geocode'];
-  if (input.direccion) {
+  if (input.lat != null && input.lng != null) {
+    geocode = {
+      lat: input.lat,
+      lng: input.lng,
+      preciso: true,
+      label: input.direccion ?? 'Ubicación marcada en el mapa',
+    };
+  } else if (input.direccion) {
     const g = await geocodeChile(`${input.direccion}, ${input.comuna}, Chile`);
     if (g) geocode = { ...g, label: input.direccion };
   }
@@ -118,4 +127,34 @@ export async function tasarInmueble(input: AppraisalInput): Promise<ResultadoSer
   }
 
   return { resultado, geocode, comparablesEncontrados: encontrados };
+}
+
+export interface InputConCatastro {
+  input: AppraisalInput;
+  /** Dato del SII usado para completar superficies en blanco (null si no se usó) */
+  catastro: DatoCatastroUsado | null;
+  busqueda: BusquedaCatastro | null;
+}
+
+/**
+ * Si la persona dejó alguna superficie en blanco y dio rol, dirección o
+ * ubicación, busca el predio en el catastro SII y completa sólo lo que falta.
+ * Las superficies que escribió la persona no se tocan.
+ */
+export async function completarConCatastro(input: AppraisalInput): Promise<InputConCatastro> {
+  const faltaAlguna = !(input.superficieTerreno! > 0) || !(input.superficieConstruida! > 0);
+  const hayPista = !!(input.rol || input.direccion || (input.lat != null && input.lng != null));
+  if (!faltaAlguna || !hayPista) return { input, catastro: null, busqueda: null };
+
+  let busqueda: BusquedaCatastro;
+  try {
+    busqueda = await buscarCatastro(input);
+  } catch (err) {
+    console.error('[tasacion/catastro]', err);
+    return { input, catastro: null, busqueda: null };
+  }
+  if (busqueda.estado !== 'unico' || !busqueda.predio) return { input, catastro: null, busqueda };
+
+  const { input: completo, dato } = completarSuperficies(input, busqueda.predio);
+  return { input: completo, catastro: dato.completados.length ? dato : null, busqueda };
 }
