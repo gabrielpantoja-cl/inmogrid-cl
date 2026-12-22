@@ -1,7 +1,7 @@
 import { createClient } from '@/shared/lib/supabase/server'
 import { prisma } from '@/shared/lib/prisma'
-import { safeNextPath } from '@/shared/lib/safe-redirect'
-import { NextResponse } from 'next/server'
+import { LOGIN_NEXT_COOKIE, loginPath, safeNextPath } from '@/shared/lib/safe-redirect'
+import { NextResponse, type NextRequest } from 'next/server'
 
 /**
  * Genera un username único a partir del nombre completo o email del usuario.
@@ -38,10 +38,20 @@ async function generateUniqueUsername(
   return `user${Date.now().toString(36).slice(-6)}`;
 }
 
-export async function GET(request: Request) {
+/** Redirige y descarta la cookie de retorno, que sirve para un solo login. */
+function finish(url: string) {
+  const response = NextResponse.redirect(url)
+  response.cookies.set(LOGIN_NEXT_COOKIE, '', { path: '/auth/callback', maxAge: 0 })
+  return response
+}
+
+export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = safeNextPath(searchParams.get('next'), origin)
+  const next = safeNextPath(
+    searchParams.get('next') ?? request.cookies.get(LOGIN_NEXT_COOKIE)?.value,
+    origin
+  )
 
   if (code) {
     const supabase = await createClient()
@@ -149,10 +159,13 @@ export async function GET(request: Request) {
       // Logins subsecuentes respetan el `next` que venga del OAuth state
       // (típicamente la ruta donde el user estaba cuando clickeó el botón).
       const destination = isFirstLogin ? '/perfil?welcome=1' : next
-      return NextResponse.redirect(`${origin}${destination}`)
+      return finish(`${origin}${destination}`)
     }
   }
 
   // Code missing or exchange failed — send the user back with a descriptive error param
-  return NextResponse.redirect(`${origin}/auth/login?error=auth_failed`)
+  // y conserva el destino para el reintento
+  const retry = new URL(loginPath(next), origin)
+  retry.searchParams.set('error', 'auth_failed')
+  return finish(retry.toString())
 }

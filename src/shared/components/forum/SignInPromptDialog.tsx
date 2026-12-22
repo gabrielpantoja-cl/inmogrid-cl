@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { createClient } from '@/shared/lib/supabase/client';
+import { signInWithGoogle } from '@/shared/lib/supabase/sign-in';
 
 interface Props {
   open: boolean;
@@ -38,16 +38,7 @@ export function SignInPromptDialog({ open, onClose, reason, redirectTo }: Props)
   const signIn = async () => {
     if (pending) return;
     setPending(true);
-    const supabase = createClient();
-    const next =
-      redirectTo ??
-      `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-      },
-    });
+    await signInWithGoogle(redirectTo);
   };
 
   if (!open || !mounted) return null;

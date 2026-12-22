@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/shared/lib/supabase/client'
+import { signInWithGoogle } from '@/shared/lib/supabase/sign-in'
 import Link from 'next/link'
 
-export function LoginCard() {
+export function LoginCard({ next }: { next: string }) {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -14,13 +14,7 @@ export function LoginCard() {
     setError(null)
 
     try {
-      const supabase = createClient()
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-        },
-      })
+      const { error: oauthError } = await signInWithGoogle(next)
 
       if (oauthError) {
         setError('No se pudo iniciar el proceso de autenticacion. Intenta nuevamente.')

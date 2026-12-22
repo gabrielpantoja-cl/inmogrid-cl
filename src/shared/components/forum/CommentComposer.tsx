@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/shared/hooks/useAuth';
-import { createClient } from '@/shared/lib/supabase/client';
+import { signInWithGoogle } from '@/shared/lib/supabase/sign-in';
 import { RichTextEditor } from '@/shared/components/editor/RichTextEditor';
 
 interface CommentComposerProps {
@@ -17,13 +17,7 @@ export function CommentComposer({ threadId }: CommentComposerProps) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleGoogleSignIn = async () => {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-  };
+  const handleGoogleSignIn = () => signInWithGoogle();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

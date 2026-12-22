@@ -10,7 +10,7 @@ import {
 } from '@/shared/components/layout/common/account-menu';
 import { NotificationBell } from '@/shared/components/forum/NotificationBell';
 import { useAuth } from '@/shared/hooks/useAuth';
-import { createClient } from '@/shared/lib/supabase/client';
+import { signInWithGoogle } from '@/shared/lib/supabase/sign-in';
 
 interface PublicNavLink {
   href: string;
@@ -40,13 +40,7 @@ export function PublicHeader() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const handleGoogleSignIn = async () => {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-  };
+  const handleGoogleSignIn = () => signInWithGoogle();
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { updateSession } from '@/shared/lib/supabase/middleware'
+import { PATH_HEADER } from '@/shared/lib/safe-redirect'
 
 // Rutas completamente públicas — no requieren sesión
 const PUBLIC_PATHS = [
@@ -27,6 +28,12 @@ const PROTECTED_PATHS: string[] = []
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  // Los Server Components no conocen su propia URL; requireAuth() la necesita
+  // para volver acá después del login. Siempre se sobrescribe lo que mande el cliente.
+  const search = new URLSearchParams(request.nextUrl.search)
+  search.delete('_rsc')
+  request.headers.set(PATH_HEADER, search.size ? `${pathname}?${search}` : pathname)
 
   // Pasar Supabase SSR (refresca sesión en cada request)
   const { supabaseResponse, user } = await updateSession(request)

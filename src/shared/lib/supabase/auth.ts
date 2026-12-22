@@ -9,9 +9,11 @@
  * - requireAuth()        → returns the User or redirects to /auth/login
  */
 
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/shared/lib/supabase/server'
 import { SESSION_PROFILE_COLUMNS, type SessionProfile } from '@/shared/lib/supabase/profile-columns'
+import { loginPath, PATH_HEADER } from '@/shared/lib/safe-redirect'
 import { type User } from '@supabase/supabase-js'
 
 // ---------------------------------------------------------------------------
@@ -86,7 +88,8 @@ export async function getProfile(userId: string): Promise<InmogridProfile | null
 export async function requireAuth(): Promise<User> {
   const user = await getUser()
   if (!user) {
-    redirect('/auth/login')
+    // Vuelve a la página pedida después de iniciar sesión
+    redirect(loginPath((await headers()).get(PATH_HEADER)))
   }
   return user
 }

@@ -781,7 +781,7 @@ export default function ReferencialesExplorer({
               monto y superficie, búsqueda libre) y exportar a CSV.
             </span>
             <Link
-              href="/auth/login"
+              href="/auth/login?next=/referenciales"
               className="shrink-0 font-medium underline underline-offset-2 hover:text-yellow-900"
             >
               Acceder →

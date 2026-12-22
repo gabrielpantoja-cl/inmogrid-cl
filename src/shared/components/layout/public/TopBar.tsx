@@ -16,7 +16,7 @@ import {
 } from '@/shared/components/layout/common/account-menu';
 import { UfWidget } from '@/shared/components/layout/common/UfWidget';
 import { useAuth } from '@/shared/hooks/useAuth';
-import { createClient } from '@/shared/lib/supabase/client';
+import { signInWithGoogle } from '@/shared/lib/supabase/sign-in';
 import { ThemeSelector } from '@/shared/components/theme/ThemeSelector';
 import { ThemeToggle } from '@/shared/components/theme/ThemeToggle';
 import { SearchBar } from './SearchBar';
@@ -51,13 +51,7 @@ export function TopBar() {
     };
   }, [publishMenuOpen]);
 
-  const handleGoogleSignIn = async () => {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-  };
+  const handleGoogleSignIn = () => signInWithGoogle();
 
   return (
     <>
