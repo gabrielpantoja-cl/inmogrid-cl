@@ -33,6 +33,7 @@ Esfuerzo: **S** = cambio acotado a pocos archivos · **M** = una sección o vari
 | 16 | Medir antes de invertir | P2 | S | ⬜ Pendiente |
 | 17 | Páginas de referenciales por comuna | P2 | L | ⬜ Pendiente |
 | 22 | Red de seguridad: CI y pruebas | P2 | M | ⬜ Pendiente |
+| 23 | Datos estructurados del foro sin `comment` (aviso de Search Console) | P2 | S | ⬜ Pendiente |
 
 El detalle original de cada ítem sigue abajo, con la evidencia del 2026-12-04.
 
@@ -161,6 +162,13 @@ El detalle original de cada ítem sigue abajo, con la evidencia del 2026-12-04.
 ### 22. Red de seguridad: CI y pruebas · M
 - **Evidencia**: el repo no tiene CI, Dependabot está desactivado y 3 pruebas de `__tests__/deployment/` fallan porque revisan un despliegue con Docker que ya no se usa.
 - **Propuesta**: borrar o actualizar esas pruebas, correr tipos, lint y pruebas en cada push, y activar Dependabot. Sumar capturas con Playwright, que además necesita el modo oscuro.
+
+### 23. Datos estructurados del foro sin `comment` · S
+- **Evidencia (2026-12-23)**: Search Console avisó por correo un problema **no crítico** en los datos estructurados de "Foro de debate": falta el campo `comment`. No impide que las páginas aparezcan en Google, pero el aviso advierte que estos problemas podrían pasar a graves.
+- **Causa**: `discussionForumPostingJsonLd` (`src/shared/lib/seo/jsonld.ts`) solo declara la cantidad de comentarios en `interactionStatistic`, no los comentarios. `src/app/(public)/foro/[slug]/page.tsx` ya los carga con `listCommentsByThread`, pero no se los pasa.
+- **Propuesta**: agregar `comment` con un `Comment` por comentario visible (texto plano, `datePublished` y `author` con nombre y URL), y omitir el campo si el hilo no tiene comentarios.
+- **Por revisar**: qué URL marca Search Console. Si es un hilo sin comentarios, el aviso puede seguir ahí y no hay nada que corregir.
+- **Verificación**: Prueba de resultados enriquecidos de Google sobre un hilo con comentarios y luego "Validar corrección" en Search Console.
 
 ---
 
