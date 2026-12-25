@@ -5,6 +5,8 @@
 
 **Método**: recorrido del sitio en producción (`www.inmogrid.cl`) con Playwright en desktop (1280 px) y móvil (390 px), en modo claro y oscuro, como visitante anónimo. Páginas revisadas: `/` (foro), `/foro/[slug]`, `/tasacion`, `/referenciales`, `/directorio`, `/eventos`. Cada punto incluye la evidencia, dónde está en el código y una propuesta de solución.
 
+**Plan 2027**: el orden de trabajo para enero a diciembre de 2027 está en [plan-trabajo-2027.md](plan-trabajo-2027.md) (2026-12-25).
+
 Esfuerzo: **S** = cambio acotado a pocos archivos · **M** = una sección o varias pantallas · **L** = atraviesa el sitio o agrega una función nueva.
 
 ---
