@@ -36,7 +36,7 @@ Esfuerzo: **S** = cambio acotado a pocos archivos · **M** = una sección o vari
 | 17 | Páginas de referenciales por comuna | P2 | L | ⬜ Pendiente |
 | 22 | Red de seguridad: CI y pruebas | P2 | M | ⬜ Pendiente |
 | 23 | Datos estructurados del foro sin `comment` (aviso de Search Console) | P2 | S | ⬜ Pendiente |
-| 24 | Tasación sin dirección no da resultado (ventas sin fecha primero en la búsqueda por comuna; ver [plan-trabajo-2027.md](plan-trabajo-2027.md) §2) | P0 | S | ⬜ Pendiente (2026-12-26) |
+| 24 | Tasación sin dirección no da resultado (ventas sin fecha primero en la búsqueda por comuna; ver [plan-trabajo-2027.md](plan-trabajo-2027.md) §2) | P0 | S | ✅ Hecho 2026-12-27 (`88e604b`) |
 
 El detalle original de cada ítem sigue abajo, con la evidencia del 2026-12-04.
 
