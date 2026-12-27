@@ -405,7 +405,8 @@ export const queryConservadoresDirectory = unstable_cache(
 export type ComparableRow = {
   id: string;
   anio: number;
-  fechaescritura: Date;
+  /** null en las ventas que traen sólo el año (la mayoría de las del SII) */
+  fechaescritura: Date | null;
   superficieTerreno: number | null;
   superficieConstruida: number | null;
   destino: string | null;
@@ -526,7 +527,10 @@ export async function queryComparables(params: {
         AND r.anio >= ${anioDesde}
         AND ${filtroSuperficie}
         ${filtroSegmento}
-      ORDER BY r.fechaescritura DESC
+      -- Las ventas del SII traen sólo el año. Ordenar sólo por fechaescritura DESC
+      -- dejaba sus fechas nulas primero (NULLS FIRST) y copaban el límite: se
+      -- ordena por año y, dentro del año, primero las que tienen fecha.
+      ORDER BY r.anio DESC, r.fechaescritura DESC NULLS LAST, r.id
       LIMIT ${limit}
     `;
   }
@@ -534,7 +538,7 @@ export async function queryComparables(params: {
   return rows.map((r) => ({
     id: r.id as string,
     anio: r.anio as number,
-    fechaescritura: r.fechaescritura as Date,
+    fechaescritura: (r.fechaescritura as Date | null) ?? null,
     superficieTerreno: r.superficieTerreno as number | null,
     superficieConstruida: r.superficieConstruida as number | null,
     destino: r.destino as string | null,

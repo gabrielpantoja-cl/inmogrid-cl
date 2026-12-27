@@ -135,6 +135,21 @@ function fechaIso(f: Date | string): string {
   return new Date(f).toISOString().slice(0, 10);
 }
 
+/** true si la venta trae una fecha de escritura válida (las del SII suelen traer sólo el año). */
+function tieneFecha(c: Pick<ComparableEntrada, 'fechaescritura'>): boolean {
+  return c.fechaescritura != null && Number.isFinite(new Date(c.fechaescritura).getTime());
+}
+
+/**
+ * Fecha con la que se pondera y homologa una venta. Si sólo se conoce el año,
+ * se ubica a mitad de ese año; si no se conoce ninguno de los dos, null.
+ */
+function fechaVenta(c: Pick<ComparableEntrada, 'fechaescritura' | 'anio'>): Date | null {
+  if (tieneFecha(c)) return new Date(c.fechaescritura as Date | string);
+  if (Number.isFinite(c.anio)) return new Date(Date.UTC(c.anio, 6, 1));
+  return null;
+}
+
 /** Máscara de aceptación: false para valores cuyo z robusto (MAD) supera el umbral. */
 function mascaraNoAtipicos(valores: number[], umbral: number): boolean[] {
   if (valores.length < 5) return valores.map(() => true);
@@ -184,6 +199,7 @@ export function calcularTasacion(
   // ── 1. Ventas del mismo segmento con monto y superficie ────────────────────
   const elegibles = comparables.filter((c) => {
     if (!c.montoUf || !(c.montoUf > 0)) return false;
+    if (!fechaVenta(c)) return false;
     const t = c.superficieTerreno && c.superficieTerreno > 0 ? c.superficieTerreno : null;
     const k = c.superficieConstruida && c.superficieConstruida > 0 ? c.superficieConstruida : null;
     if (p.filtro === 'casa' && !(t && k)) return false;
@@ -193,9 +209,12 @@ export function calcularTasacion(
   const candidatos = elegibles.length;
 
   // ── 2. Ventas en bloque: mismo día y mismo monto cuentan como una ──────────
+  // Sin el día de la escritura no se puede saber si es un bloque: cada una cuenta sola.
   const grupos = new Map<string, ComparableEntrada[]>();
   for (const c of elegibles) {
-    const key = `${fechaIso(c.fechaescritura)}|${(c.montoUf as number).toFixed(2)}`;
+    const key = tieneFecha(c)
+      ? `${fechaIso(c.fechaescritura as Date | string)}|${(c.montoUf as number).toFixed(2)}`
+      : `sin-fecha|${c.id}`;
     const g = grupos.get(key);
     if (g) g.push(c);
     else grupos.set(key, [c]);
@@ -220,7 +239,7 @@ export function calcularTasacion(
       montoUf,
       ufM2,
       distanciaKm: modo === 'radio' && rep.distanciaKm != null ? rep.distanciaKm : null,
-      meses: mesesEntre(new Date(rep.fechaescritura), hoy),
+      meses: mesesEntre(fechaVenta(rep) as Date, hoy),
       agrupadas: g.length,
       peso: 0,
     });
@@ -402,7 +421,8 @@ export function calcularTasacion(
     .map((c) => ({
       id: c.row.id,
       anio: c.row.anio,
-      fechaescritura: fechaIso(c.row.fechaescritura),
+      // Con sólo el año se muestra el año, para no inventar un día.
+      fechaescritura: tieneFecha(c.row) ? fechaIso(c.row.fechaescritura as Date | string) : String(c.row.anio),
       superficieTerreno: c.row.superficieTerreno,
       superficieConstruida: c.row.superficieConstruida,
       montoUf: c.montoUf,

@@ -206,4 +206,19 @@ describe('calcularTasacion (motor v2)', () => {
     expect(res.puntajeConfianza).toBeGreaterThan(0);
     expect(res.puntajeConfianza).toBeLessThanOrEqual(100);
   });
+  it('tasa con ventas que traen sólo el año (sin fecha de escritura)', () => {
+    // Las ventas del SII traen el año pero no la fecha; antes se leían como de 1970
+    // y el ajuste por fecha las descartaba todas.
+    const soloAnio = mercadoCasas(60, 21).map((c) => ({
+      ...c,
+      fechaescritura: null,
+      distanciaKm: null,
+    }));
+    const res = calcularTasacion(CASA, soloAnio, { modo: 'comuna', hoy: HOY });
+    expect(res).not.toBeNull();
+    expect(res!.comparablesUsados).toBeGreaterThanOrEqual(20);
+    expect(res!.comparables.every((c) => /^\d{4}$/.test(c.fechaescritura))).toBe(true);
+    // Sin el día no se pueden detectar ventas en bloque: no se agrupan.
+    expect(res!.metodologia.descartes.ventasEnBloque).toBe(0);
+  });
 });
