@@ -403,8 +403,10 @@ export const queryConservadoresDirectory = unstable_cache(
 export type ComparableRow = {
   id: string;
   anio: number;
-  /** null en las ventas que traen sólo el año (la mayoría de las del SII) */
+  /** Firma ante notario. null si no se conoce: muchas curadas sólo traen la inscripción. */
   fechaescritura: Date | null;
+  /** Inscripción en el CBR, normalmente semanas después de la escritura. */
+  fechaInscripcion: Date | null;
   superficieTerreno: number | null;
   superficieConstruida: number | null;
   destino: string | null;
@@ -480,6 +482,7 @@ export async function queryComparables(params: {
     r.id,
     r.anio,
     r.fechaescritura,
+    r."fechaInscripcion",
     r."superficieTerreno",
     r."superficieConstruida",
     r.destino,
@@ -516,30 +519,19 @@ export async function queryComparables(params: {
       LIMIT ${limit}
     `;
   } else {
-    // Las ventas del SII traen sólo el año (fechaescritura nula). Se piden por
-    // separado para que no copen el límite: hasta 2/3 con fecha, el resto sin
-    // fecha. El cálculo les da menos peso cuando hay suficientes con fecha.
-    const limiteConFecha = Math.round((limit * 2) / 3);
-    const filtros = sql`
-      LOWER(r.comuna) = LOWER(${comuna})
+    // La fecha efectiva es la escritura o, si falta, la inscripción en el CBR.
+    // NULLS LAST: en Postgres un DESC deja primero las filas sin ninguna de las dos.
+    rows = await sql`
+      SELECT ${columnas}, NULL::float8 AS distancia_km
+      FROM neon_mirror.referenciales r
+      WHERE LOWER(r.comuna) = LOWER(${comuna})
         AND r.destino = ${destino}
         AND r."montoUf" > 0
         AND r.anio >= ${anioDesde}
         AND ${filtroSuperficie}
         ${filtroSegmento}
-    `;
-    rows = await sql`
-      (SELECT ${columnas}, NULL::float8 AS distancia_km
-        FROM neon_mirror.referenciales r
-        WHERE ${filtros} AND r.fechaescritura IS NOT NULL
-        ORDER BY r.fechaescritura DESC, r.id
-        LIMIT ${limiteConFecha})
-      UNION ALL
-      (SELECT ${columnas}, NULL::float8 AS distancia_km
-        FROM neon_mirror.referenciales r
-        WHERE ${filtros} AND r.fechaescritura IS NULL
-        ORDER BY r.anio DESC, r.id
-        LIMIT ${limit - limiteConFecha})
+      ORDER BY COALESCE(r.fechaescritura, r."fechaInscripcion") DESC NULLS LAST, r.anio DESC, r.id
+      LIMIT ${limit}
     `;
   }
 
@@ -547,6 +539,7 @@ export async function queryComparables(params: {
     id: r.id as string,
     anio: r.anio as number,
     fechaescritura: (r.fechaescritura as Date | null) ?? null,
+    fechaInscripcion: (r.fechaInscripcion as Date | null) ?? null,
     superficieTerreno: r.superficieTerreno as number | null,
     superficieConstruida: r.superficieConstruida as number | null,
     destino: r.destino as string | null,
@@ -634,7 +627,7 @@ export async function queryCatastroPorRol(comuna: string, rol: string): Promise<
     SELECT ${columnasCatastro(sql)}, NULL::float8 AS distancia_m
     FROM neon_mirror.referenciales r
     WHERE LOWER(r.comuna) = LOWER(${comuna}) AND r.rol = ${rol}
-    ORDER BY r.fechaescritura DESC NULLS LAST
+    ORDER BY COALESCE(r.fechaescritura, r."fechaInscripcion") DESC NULLS LAST, r.anio DESC
     LIMIT 20
   `;
   return rows.map(toCatastroRow);
@@ -659,7 +652,7 @@ export async function queryCatastroPorDireccion(
     FROM neon_mirror.referenciales r
     WHERE LOWER(r.comuna) = LOWER(${comuna})
       AND translate(upper(r.predio), 'ÁÉÍÓÚÜÑ', 'AEIOUUN') ~ ${patron}
-    ORDER BY r.fechaescritura DESC NULLS LAST
+    ORDER BY COALESCE(r.fechaescritura, r."fechaInscripcion") DESC NULLS LAST, r.anio DESC
     LIMIT 200
   `;
   return rows.map(toCatastroRow);
@@ -679,14 +672,14 @@ export async function queryCatastroCercano(
     SELECT * FROM (
       SELECT ${columnasCatastro(sql)},
         ST_DistanceSphere(r.geom, ST_SetSRID(ST_MakePoint(${lng}::float8, ${lat}::float8), 4326)) AS distancia_m,
-        r.fechaescritura
+        COALESCE(r.fechaescritura, r."fechaInscripcion") AS fecha_efectiva
       FROM neon_mirror.referenciales r
       WHERE r.geom && ST_MakeEnvelope(
           ${lng - dLng}::float8, ${lat - dLat}::float8,
           ${lng + dLng}::float8, ${lat + dLat}::float8, 4326)
     ) c
     WHERE c.distancia_m <= ${radioM}
-    ORDER BY c.distancia_m, c.fechaescritura DESC NULLS LAST
+    ORDER BY c.distancia_m, c.fecha_efectiva DESC NULLS LAST, c.anio DESC
     LIMIT ${limite}
   `;
   return rows.map(toCatastroRow);

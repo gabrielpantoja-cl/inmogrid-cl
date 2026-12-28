@@ -47,9 +47,17 @@ export default function ComparablesTable({ comparables }: Props) {
         </thead>
         <tbody className="divide-y">
           {comparables.slice(0, 20).map((c, i) => (
-            <tr key={`${c.fechaescritura}-${c.montoUf}-${i}`} className="hover:bg-muted/30">
+            <tr key={`${c.fecha}-${c.montoUf}-${i}`} className="hover:bg-muted/30">
               <td className="px-3 py-2 whitespace-nowrap">
-                {c.fechaescritura}
+                {c.fecha}
+                {c.tipoFecha === 'inscripcion' && (
+                  <span
+                    className="ml-1 text-muted-foreground"
+                    title="Fecha de inscripción en el Conservador; no se conoce la de escritura"
+                  >
+                    (inscr.)
+                  </span>
+                )}
                 {c.ventasAgrupadas > 1 && (
                   <span
                     className="ml-1 text-muted-foreground"

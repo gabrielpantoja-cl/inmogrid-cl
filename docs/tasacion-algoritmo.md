@@ -30,6 +30,8 @@ Motor: `src/features/tasacion/lib/calculator.ts` (cálculo puro, con pruebas) y
    cuentan como una; superficie fuera de 1/3–3×; atípicos por MAD (z > 3).
 4. **Pesos** por similitud: distancia, antigüedad (vida media ~12 meses) y
    diferencia de tamaño. Se usan hasta 40 comparables.
+   La fecha es la de escritura y, si falta, la de inscripción en el CBR.
+   Las pocas ventas que sólo traen el año pesan 25% si hay 10 o más con fecha.
 5. **Coeficientes locales**: regresión ponderada log-log de UF contra
    superficie, terreno y tiempo, contraída hacia valores de referencia cuando
    hay pocos datos (elasticidad 0,8 en casas, tendencia 2%/año).

@@ -20,6 +20,11 @@ export interface AppraisalInput {
 export interface ComparableUsado {
   id?: string;
   anio: number;
+  /** Fecha con la que se comparó la venta (AAAA-MM-DD), o sólo el año si no hay otra */
+  fecha: string;
+  /** De dónde sale `fecha` */
+  tipoFecha: 'escritura' | 'inscripcion' | 'anio';
+  /** Fecha de escritura; sólo el año si no se conoce */
   fechaescritura: string;
   superficieTerreno: number | null;
   superficieConstruida: number | null;

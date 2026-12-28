@@ -116,8 +116,8 @@ export const RAZON_SUPERFICIE_MAX = 3;
 const RAZON_TERRENO_MAX = 4;
 const ESCALA_TIEMPO_MESES = 18;
 /**
- * Peso relativo de una venta que trae sólo el año (SII) cuando hay al menos
- * MIN_CON_FECHA ventas con fecha de escritura. Con menos, pesan igual que el resto.
+ * Peso relativo de una venta que trae sólo el año (sin escritura ni inscripción)
+ * cuando hay al menos MIN_CON_FECHA ventas con fecha. Con menos, pesan igual que el resto.
  */
 const FACTOR_SIN_FECHA = 0.25;
 const MIN_CON_FECHA = 10;
@@ -141,19 +141,56 @@ function fechaIso(f: Date | string): string {
   return new Date(f).toISOString().slice(0, 10);
 }
 
-/** true si la venta trae una fecha de escritura válida (las del SII suelen traer sólo el año). */
-function tieneFecha(c: Pick<ComparableEntrada, 'fechaescritura'>): boolean {
-  return c.fechaescritura != null && Number.isFinite(new Date(c.fechaescritura).getTime());
+type Fechas = Pick<ComparableEntrada, 'fechaescritura' | 'fechaInscripcion'>;
+
+/**
+ * Fecha efectiva de la venta y de dónde sale: la escritura o, si falta, la
+ * inscripción en el CBR. null si no trae ninguna válida.
+ */
+function fechaEfectiva(c: Fechas): { fecha: Date; tipo: 'escritura' | 'inscripcion' } | null {
+  for (const [valor, tipo] of [
+    [c.fechaescritura, 'escritura'],
+    [c.fechaInscripcion, 'inscripcion'],
+  ] as const) {
+    if (valor == null) continue;
+    const fecha = new Date(valor);
+    if (Number.isFinite(fecha.getTime())) return { fecha, tipo };
+  }
+  return null;
+}
+
+function tieneFecha(c: Fechas): boolean {
+  return fechaEfectiva(c) != null;
 }
 
 /**
  * Fecha con la que se pondera y homologa una venta. Si sólo se conoce el año,
  * se ubica a mitad de ese año; si no se conoce ninguno de los dos, null.
  */
-function fechaVenta(c: Pick<ComparableEntrada, 'fechaescritura' | 'anio'>): Date | null {
-  if (tieneFecha(c)) return new Date(c.fechaescritura as Date | string);
+function fechaVenta(c: Fechas & Pick<ComparableEntrada, 'anio'>): Date | null {
+  const efectiva = fechaEfectiva(c);
+  if (efectiva) return efectiva.fecha;
   if (Number.isFinite(c.anio)) return new Date(Date.UTC(c.anio, 6, 1));
   return null;
+}
+
+/**
+ * Fechas del comparable para el informe. `fechaescritura` nunca lleva la fecha
+ * de inscripción: son dos hechos distintos. Con sólo el año se muestra el año,
+ * para no inventar un día.
+ */
+function fechasDeSalida(
+  c: Fechas & Pick<ComparableEntrada, 'anio'>
+): Pick<ComparableUsado, 'fecha' | 'tipoFecha' | 'fechaescritura'> {
+  const efectiva = fechaEfectiva(c);
+  const anio = String(c.anio);
+  if (!efectiva) return { fecha: anio, tipoFecha: 'anio', fechaescritura: anio };
+  const fecha = fechaIso(efectiva.fecha);
+  return {
+    fecha,
+    tipoFecha: efectiva.tipo,
+    fechaescritura: efectiva.tipo === 'escritura' ? fecha : anio,
+  };
 }
 
 /** Máscara de aceptación: false para valores cuyo z robusto (MAD) supera el umbral. */
@@ -217,11 +254,12 @@ export function calcularTasacion(
   const candidatos = elegibles.length;
 
   // ── 2. Ventas en bloque: mismo día y mismo monto cuentan como una ──────────
-  // Sin el día de la escritura no se puede saber si es un bloque: cada una cuenta sola.
+  // Sin el día (escritura o inscripción) no se puede saber si es un bloque: cada una cuenta sola.
   const grupos = new Map<string, ComparableEntrada[]>();
   for (const c of elegibles) {
-    const key = tieneFecha(c)
-      ? `${fechaIso(c.fechaescritura as Date | string)}|${(c.montoUf as number).toFixed(2)}`
+    const efectiva = fechaEfectiva(c);
+    const key = efectiva
+      ? `${efectiva.tipo}|${fechaIso(efectiva.fecha)}|${(c.montoUf as number).toFixed(2)}`
       : `sin-fecha|${c.id}`;
     const g = grupos.get(key);
     if (g) g.push(c);
@@ -275,8 +313,8 @@ export function calcularTasacion(
   if (lista.length < MIN_COMPARABLES) return null;
 
   // ── 5. Pesos de similitud (cercanía × actualidad × parecido) ──────────────
-  //    Las ventas con sólo el año pesan menos si hay suficientes con fecha:
-  //    sus precios son más dispersos (derechos, ventas parciales) y su fecha es aproximada.
+  //    Las ventas con sólo el año pesan menos si hay suficientes con fecha,
+  //    porque su ubicación en el tiempo es aproximada.
   const conFechaSuficientes = lista.filter((c) => c.conFecha).length >= MIN_CON_FECHA;
   for (const c of lista) {
     const wDist = c.distanciaKm != null ? Math.exp(-c.distanciaKm / p.escalaDistanciaKm) : 1;
@@ -440,8 +478,7 @@ export function calcularTasacion(
     .map((c) => ({
       id: c.row.id,
       anio: c.row.anio,
-      // Con sólo el año se muestra el año, para no inventar un día.
-      fechaescritura: tieneFecha(c.row) ? fechaIso(c.row.fechaescritura as Date | string) : String(c.row.anio),
+      ...fechasDeSalida(c.row),
       superficieTerreno: c.row.superficieTerreno,
       superficieConstruida: c.row.superficieConstruida,
       montoUf: c.montoUf,

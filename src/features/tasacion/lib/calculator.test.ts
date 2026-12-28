@@ -27,6 +27,7 @@ function venta(p: Partial<ComparableEntrada> & { montoUf: number; mesesAtras?: n
     id: `c${idSeq}`,
     anio: fecha.getFullYear(),
     fechaescritura: fecha,
+    fechaInscripcion: null,
     superficieTerreno: null,
     superficieConstruida: null,
     destino: 'H',
@@ -207,7 +208,7 @@ describe('calcularTasacion (motor v2)', () => {
     expect(res.puntajeConfianza).toBeLessThanOrEqual(100);
   });
   it('tasa con ventas que traen sólo el año (sin fecha de escritura)', () => {
-    // Las ventas del SII traen el año pero no la fecha; antes se leían como de 1970
+    // Unas pocas ventas no traen escritura ni inscripción; antes se leían como de 1970
     // y el ajuste por fecha las descartaba todas.
     const soloAnio = mercadoCasas(60, 21).map((c) => ({
       ...c,
@@ -221,10 +222,30 @@ describe('calcularTasacion (motor v2)', () => {
     // Sin el día no se pueden detectar ventas en bloque: no se agrupan.
     expect(res!.metodologia.descartes.ventasEnBloque).toBe(0);
   });
+  it('usa la fecha de inscripción cuando falta la de escritura, con el mismo peso', () => {
+    const conEscritura = mercadoCasas(60, 21);
+    const soloInscripcion = conEscritura.map((c) => ({
+      ...c,
+      fechaescritura: null,
+      fechaInscripcion: c.fechaescritura,
+    }));
+    const a = calcularTasacion(CASA, conEscritura, { modo: 'radio', hoy: HOY })!;
+    const b = calcularTasacion(CASA, soloInscripcion, { modo: 'radio', hoy: HOY })!;
+    expect(b.valorEstimadoUf).toBe(a.valorEstimadoUf);
+    expect(b.puntajeConfianza).toBe(a.puntajeConfianza);
+    expect(b.comparables.every((c) => c.tipoFecha === 'inscripcion' && /^\d{4}-\d{2}-\d{2}$/.test(c.fecha))).toBe(true);
+    // La inscripción no se presenta como si fuera la escritura.
+    expect(b.comparables.every((c) => /^\d{4}$/.test(c.fechaescritura))).toBe(true);
+
+    // Mezcladas con ventas que sí traen escritura tampoco pierden peso.
+    const mitad = conEscritura.map((c, i) => (i % 2 ? soloInscripcion[i] : c));
+    const m = calcularTasacion(CASA, mitad, { modo: 'radio', hoy: HOY })!;
+    expect(m.valorEstimadoUf).toBe(a.valorEstimadoUf);
+  });
   it('da menos peso a las ventas sin fecha cuando hay suficientes con fecha', () => {
     const r = rng(2);
     const conFecha = mercadoCasas(30, 1);
-    // Ventas del SII con sólo el año y precios muy dispersos (derechos, ventas parciales)
+    // Ventas con sólo el año y precios muy dispersos
     const sinFecha = Array.from({ length: 60 }, () => {
       const c = 50 + r() * 110;
       const t = 120 + r() * 300;
