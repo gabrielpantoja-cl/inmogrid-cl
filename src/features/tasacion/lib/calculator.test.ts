@@ -221,4 +221,30 @@ describe('calcularTasacion (motor v2)', () => {
     // Sin el día no se pueden detectar ventas en bloque: no se agrupan.
     expect(res!.metodologia.descartes.ventasEnBloque).toBe(0);
   });
+  it('da menos peso a las ventas sin fecha cuando hay suficientes con fecha', () => {
+    const r = rng(2);
+    const conFecha = mercadoCasas(30, 1);
+    // Ventas del SII con sólo el año y precios muy dispersos (derechos, ventas parciales)
+    const sinFecha = Array.from({ length: 60 }, () => {
+      const c = 50 + r() * 110;
+      const t = 120 + r() * 300;
+      return venta({
+        superficieConstruida: Math.round(c),
+        superficieTerreno: Math.round(t),
+        montoUf: Math.round(30 * Math.pow(c, 0.85) * Math.pow(t, 0.15) * Math.exp((r() - 0.5) * 2)),
+        mesesAtras: Math.floor(r() * 24),
+        fechaescritura: null,
+      });
+    });
+    const mezcla = calcularTasacion(CASA, [...conFecha, ...sinFecha], { modo: 'comuna', hoy: HOY })!;
+    const soloConFecha = calcularTasacion(CASA, conFecha, { modo: 'comuna', hoy: HOY })!;
+    const pesoTotal = mezcla.comparables.reduce((a, c) => a + c.peso, 0);
+    const pesoSinFecha = mezcla.comparables
+      .filter((c) => /^\d{4}$/.test(c.fechaescritura))
+      .reduce((a, c) => a + c.peso, 0);
+    // Sin el factor, las ventas sin fecha se llevan más de la mitad del peso.
+    expect(pesoSinFecha / pesoTotal).toBeLessThan(0.2);
+    expect(Math.abs(mezcla.valorEstimadoUf / soloConFecha.valorEstimadoUf - 1)).toBeLessThan(0.05);
+    expect(mezcla.puntajeConfianza).toBeGreaterThanOrEqual(soloConFecha.puntajeConfianza - 3);
+  });
 });

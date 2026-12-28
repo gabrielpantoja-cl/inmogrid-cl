@@ -518,20 +518,30 @@ export async function queryComparables(params: {
       LIMIT ${limit}
     `;
   } else {
-    rows = await sql`
-      SELECT ${columnas}, NULL::float8 AS distancia_km
-      FROM neon_mirror.referenciales r
-      WHERE LOWER(r.comuna) = LOWER(${comuna})
+    // Las ventas del SII traen sólo el año (fechaescritura nula). Se piden por
+    // separado para que no copen el límite: hasta 2/3 con fecha, el resto sin
+    // fecha. El cálculo les da menos peso cuando hay suficientes con fecha.
+    const limiteConFecha = Math.round((limit * 2) / 3);
+    const filtros = sql`
+      LOWER(r.comuna) = LOWER(${comuna})
         AND r.destino = ${destino}
         AND r."montoUf" > 0
         AND r.anio >= ${anioDesde}
         AND ${filtroSuperficie}
         ${filtroSegmento}
-      -- Las ventas del SII traen sólo el año. Ordenar sólo por fechaescritura DESC
-      -- dejaba sus fechas nulas primero (NULLS FIRST) y copaban el límite: se
-      -- ordena por año y, dentro del año, primero las que tienen fecha.
-      ORDER BY r.anio DESC, r.fechaescritura DESC NULLS LAST, r.id
-      LIMIT ${limit}
+    `;
+    rows = await sql`
+      (SELECT ${columnas}, NULL::float8 AS distancia_km
+        FROM neon_mirror.referenciales r
+        WHERE ${filtros} AND r.fechaescritura IS NOT NULL
+        ORDER BY r.fechaescritura DESC, r.id
+        LIMIT ${limiteConFecha})
+      UNION ALL
+      (SELECT ${columnas}, NULL::float8 AS distancia_km
+        FROM neon_mirror.referenciales r
+        WHERE ${filtros} AND r.fechaescritura IS NULL
+        ORDER BY r.anio DESC, r.id
+        LIMIT ${limit - limiteConFecha})
     `;
   }
 

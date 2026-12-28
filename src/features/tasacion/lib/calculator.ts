@@ -115,6 +115,12 @@ const MIN_COMPARABLES = 3;
 export const RAZON_SUPERFICIE_MAX = 3;
 const RAZON_TERRENO_MAX = 4;
 const ESCALA_TIEMPO_MESES = 18;
+/**
+ * Peso relativo de una venta que trae sólo el año (SII) cuando hay al menos
+ * MIN_CON_FECHA ventas con fecha de escritura. Con menos, pesan igual que el resto.
+ */
+const FACTOR_SIN_FECHA = 0.25;
+const MIN_CON_FECHA = 10;
 const ESCALA_SUPERFICIE_LOG = 0.5;
 const ESCALA_TERRENO_LOG = 1.0;
 const Z_ATIPICO_INICIAL = 3.0;
@@ -174,6 +180,8 @@ interface Candidato {
   distanciaKm: number | null;
   meses: number;
   agrupadas: number;
+  /** false si la venta trae sólo el año */
+  conFecha: boolean;
   peso: number;
 }
 
@@ -241,6 +249,7 @@ export function calcularTasacion(
       distanciaKm: modo === 'radio' && rep.distanciaKm != null ? rep.distanciaKm : null,
       meses: mesesEntre(fechaVenta(rep) as Date, hoy),
       agrupadas: g.length,
+      conFecha: tieneFecha(rep),
       peso: 0,
     });
   }
@@ -266,13 +275,17 @@ export function calcularTasacion(
   if (lista.length < MIN_COMPARABLES) return null;
 
   // ── 5. Pesos de similitud (cercanía × actualidad × parecido) ──────────────
+  //    Las ventas con sólo el año pesan menos si hay suficientes con fecha:
+  //    sus precios son más dispersos (derechos, ventas parciales) y su fecha es aproximada.
+  const conFechaSuficientes = lista.filter((c) => c.conFecha).length >= MIN_CON_FECHA;
   for (const c of lista) {
     const wDist = c.distanciaKm != null ? Math.exp(-c.distanciaKm / p.escalaDistanciaKm) : 1;
     const wTiempo = Math.exp(-c.meses / ESCALA_TIEMPO_MESES);
     const wSup = Math.exp(-((Math.log(c.sup / supSujeto) / ESCALA_SUPERFICIE_LOG) ** 2));
     const wTer =
       terSujeto && c.ter ? Math.exp(-((Math.log(c.ter / terSujeto) / ESCALA_TERRENO_LOG) ** 2)) : 1;
-    c.peso = wDist * wTiempo * wSup * wTer;
+    const wFecha = !c.conFecha && conFechaSuficientes ? FACTOR_SIN_FECHA : 1;
+    c.peso = wDist * wTiempo * wSup * wTer * wFecha;
   }
   lista.sort((a, b) => b.peso - a.peso);
   lista = lista.slice(0, MAX_COMPARABLES).filter((c) => c.peso > 1e-6);
@@ -367,7 +380,10 @@ export function calcularTasacion(
 
   // ── 11. Confianza ──────────────────────────────────────────────────────────
   const nEff = nEfectivo(pesos);
-  const dispersion = 1.4826 * mad(vals.map(Math.log)); // ~ desviación relativa
+  // Desviación relativa robusta, ponderada igual que el valor y el rango.
+  const logVals = vals.map(Math.log);
+  const logMed = cuantilPonderado(logVals, pesos, 0.5);
+  const dispersion = 1.4826 * cuantilPonderado(logVals.map((v) => Math.abs(v - logMed)), pesos, 0.5);
   const dispersionPct = Math.round(100 * Math.expm1(dispersion));
   const distMed =
     modo === 'radio' && homologados.every((c) => c.distanciaKm != null)
