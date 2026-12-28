@@ -380,10 +380,13 @@ export function calcularTasacion(
 
   // ── 11. Confianza ──────────────────────────────────────────────────────────
   const nEff = nEfectivo(pesos);
-  // Desviación relativa robusta, ponderada igual que el valor y el rango.
-  const logVals = vals.map(Math.log);
-  const logMed = cuantilPonderado(logVals, pesos, 0.5);
-  const dispersion = 1.4826 * cuantilPonderado(logVals.map((v) => Math.abs(v - logMed)), pesos, 0.5);
+  // Desviación relativa robusta (~ desviación estándar en log). Si hay suficientes
+  // ventas con fecha, se mide sólo con ellas: las que traen sólo el año ya pesan
+  // poco en el valor y no deben inflar la dispersión.
+  const homConFecha = homologados.filter((c) => c.conFecha);
+  const valsDispersion =
+    conFechaSuficientes && homConFecha.length >= 5 ? homConFecha.map((c) => c.ufM2Hom) : vals;
+  const dispersion = 1.4826 * mad(valsDispersion.map(Math.log));
   const dispersionPct = Math.round(100 * Math.expm1(dispersion));
   const distMed =
     modo === 'radio' && homologados.every((c) => c.distanciaKm != null)
