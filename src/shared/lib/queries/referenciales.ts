@@ -63,10 +63,10 @@ function toResponsePoint(
     ...(row.montoUf != null && { montoUf: row.montoUf }),
     ...(row.monto && { monto: formatMontoCLP(row.monto) }),
     ...(options.includeRawMonto && row.monto && { montoRaw: row.monto }),
-    ...(row.observaciones && { observaciones: row.observaciones }),
     // PII solo se propaga si el caller lo pidió explícitamente. Sin flag,
-    // comprador/vendedor nunca salen del módulo de queries, aunque la row
-    // los contenga.
+    // comprador, vendedor y observaciones (texto libre que puede citar a las
+    // partes) nunca salen del módulo de queries, aunque la row los contenga.
+    ...(options.includePII && row.observaciones && { observaciones: row.observaciones }),
     ...(options.includePII && row.comprador && { comprador: row.comprador }),
     ...(options.includePII && row.vendedor && { vendedor: row.vendedor }),
   };
@@ -96,8 +96,7 @@ export async function queryMapData(params: {
         r.fojas, r.numero, r.anio, c.nombre AS cbr, r.predio, r.comuna, r.rol,
         r.fechaescritura,
         r."superficieTerreno", r."superficieConstruida", r.destino, r."montoUf",
-        r.monto::text as monto,
-        r.observaciones
+        r.monto::text as monto
       FROM neon_mirror.referenciales r
       LEFT JOIN neon_mirror.conservadores c ON r."conservadorId" = c.id
       WHERE (COALESCE(ST_Y(r.geom), r.lat)) IS NOT NULL
@@ -214,9 +213,8 @@ export async function queryMapDataExtended(params: {
         r.fojas, r.numero, r.anio, c.nombre AS cbr, r.predio, r.comuna, r.rol,
         r.fechaescritura,
         r."superficieTerreno", r."superficieConstruida", r.destino, r."montoUf",
-        r.monto::text as monto,
-        r.observaciones
-        ${includePII ? sql`, r.comprador, r.vendedor` : sql``}
+        r.monto::text as monto
+        ${includePII ? sql`, r.comprador, r.vendedor, r.observaciones` : sql``}
       FROM neon_mirror.referenciales r
       LEFT JOIN neon_mirror.conservadores c ON r."conservadorId" = c.id
       WHERE (COALESCE(ST_Y(r.geom), r.lat)) IS NOT NULL

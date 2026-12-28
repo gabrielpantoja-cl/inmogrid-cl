@@ -24,9 +24,10 @@ export const MapPointRowSchema = z.object({
   destino: z.string().nullable().optional(),
   montoUf: z.coerce.number().nullable().optional(),
   monto: z.string().nullable().optional(), // Already cast to text in SQL
+  // PII — solo la tabla autenticada los pide, y se enmascaran según rol antes
+  // de llegar al cliente. Las APIs de mapa nunca los seleccionan. `observaciones`
+  // va aquí porque es texto libre que puede citar a las partes.
   observaciones: z.string().nullable().optional(),
-  // PII — solo viaja en respuestas autenticadas (y se enmascara según rol
-  // antes de llegar al cliente). La API pública nunca los selecciona.
   comprador: z.string().nullable().optional(),
   vendedor: z.string().nullable().optional(),
 });
@@ -58,10 +59,10 @@ export const MapPointResponseSchema = z.object({
   montoUf: z.number().optional(),
   monto: z.string().optional(),
   montoRaw: z.string().optional(),
-  observaciones: z.string().optional(),
-  // PII — presente solo en respuestas autenticadas, ya enmascarado según rol
+  // PII — presente solo en la tabla autenticada, ya enmascarado según rol
   // (usuarios `user` reciben la versión masked; admin/superadmin reciben el
   // valor original).
+  observaciones: z.string().optional(),
   comprador: z.string().optional(),
   vendedor: z.string().optional(),
 });

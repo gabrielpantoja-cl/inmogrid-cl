@@ -40,7 +40,6 @@ function rowToReferencial(r: TableRowData): Referencial {
     montoUf: r.montoUf,
     monto: r.monto,
     montoRaw: r.montoRaw,
-    observaciones: r.observaciones,
   };
 }
 

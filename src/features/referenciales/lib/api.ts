@@ -48,7 +48,6 @@ export interface Referencial {
    * cliente sin re-parsear la cadena formateada.
    */
   montoRaw?: string;
-  observaciones?: string;
 }
 
 export interface MapDataResponse {

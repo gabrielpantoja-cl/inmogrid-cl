@@ -40,7 +40,6 @@ const COLUMNS: CsvColumn[] = [
   { key: 'montoUf', header: 'Monto (UF)', value: (r) => r.montoUf },
   { key: 'lat', header: 'Latitud', value: (r) => r.lat },
   { key: 'lng', header: 'Longitud', value: (r) => r.lng },
-  { key: 'observaciones', header: 'Observaciones', value: (r) => r.observaciones },
 ];
 
 function escapeCell(value: string | number | undefined | null): string {

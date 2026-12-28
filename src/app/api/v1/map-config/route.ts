@@ -92,7 +92,6 @@ export async function GET() {
               'Transaction amount in UF (when source provides it). NULL otherwise — derivable from monto + UF historical rate at fechaescritura.',
           },
           monto: { type: 'string', description: 'Transaction amount (CLP formatted)' },
-          observaciones: { type: 'string', description: 'Additional notes' },
         },
         cors: {
           enabled: true,
