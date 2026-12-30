@@ -260,5 +260,5 @@ Esto es una solución **pragmática**, no ideal. Ver "Deuda técnica latente" ab
 
 - [ADR-001 — Feature-first architecture](ADR-001-feature-first-architecture.md) — el feature-first original, este ADR es compatible (no toca `src/features/`).
 - [ADR-003 — Design tokens two-layer system](ADR-003-design-tokens-two-layer-system.md) — el `AccountMenu` y `PublicHeader` usan exclusivamente tokens semánticos (`primary`, `primary-foreground`, `muted`, etc.).
-- [`docs/authentication.md`](../authentication.md) — flujo de Supabase Auth con Google OAuth.
+- [Autenticación](../architecture.md#autenticación) — flujo de Supabase Auth con Google OAuth.
 - [`docs/architecture.md`](../architecture.md) — estructura general del repo; la sección "Protección de rutas" refleja `PROTECTED_PATHS = []`.

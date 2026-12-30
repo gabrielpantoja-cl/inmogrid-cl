@@ -24,8 +24,8 @@ Detalles completos en [docs/architecture.md](docs/architecture.md).
 Requisitos: Node.js 20+, npm 10+, una instancia PostgreSQL (p. ej. Supabase).
 
 ```bash
-git clone https://github.com/gabrielpantoja-cl/inmogrid.git
-cd inmogrid.cl
+git clone https://github.com/gabrielpantoja-cl/inmogrid-cl.git
+cd inmogrid-cl
 npm install
 cp .env.example .env.local    # completar valores
 npm run prisma:generate

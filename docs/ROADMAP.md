@@ -5,8 +5,6 @@
 
 **Método**: recorrido del sitio en producción (`www.inmogrid.cl`) con Playwright en desktop (1280 px) y móvil (390 px), en modo claro y oscuro, como visitante anónimo. Páginas revisadas: `/` (foro), `/foro/[slug]`, `/tasacion`, `/referenciales`, `/directorio`, `/eventos`. Cada punto incluye la evidencia, dónde está en el código y una propuesta de solución.
 
-**Plan 2027**: el orden de trabajo para enero a diciembre de 2027 está en [plan-trabajo-2027.md](plan-trabajo-2027.md) (2026-12-25).
-
 Esfuerzo: **S** = cambio acotado a pocos archivos · **M** = una sección o varias pantallas · **L** = atraviesa el sitio o agrega una función nueva.
 
 ---
@@ -36,7 +34,7 @@ Esfuerzo: **S** = cambio acotado a pocos archivos · **M** = una sección o vari
 | 17 | Páginas de referenciales por comuna | P2 | L | ⬜ Pendiente |
 | 22 | Red de seguridad: CI y pruebas | P2 | M | ⬜ Pendiente |
 | 23 | Datos estructurados del foro sin `comment` (aviso de Search Console) | P2 | S | ⬜ Pendiente |
-| 24 | Tasación sin dirección no da resultado (ventas sin fecha primero en la búsqueda por comuna; ver [plan-trabajo-2027.md](plan-trabajo-2027.md) §2) | P0 | S | ✅ Hecho 2026-12-27 (`88e604b`) |
+| 24 | Tasación sin dirección no da resultado (ventas sin fecha primero en la búsqueda por comuna) | P0 | S | ✅ Hecho 2026-12-27 (`88e604b`) |
 
 El detalle original de cada ítem sigue abajo, con la evidencia del 2026-12-04.
 
@@ -59,7 +57,7 @@ El detalle original de cada ítem sigue abajo, con la evidencia del 2026-12-04.
 - **Propuesta**: sacarlo del sidebar hasta que exista contenido. La ruta se puede mantener.
 
 ### 4. Contenido de prueba publicado · S · ⏸ descartado 2026-12-04
-- **Evidencia**: el feed público muestra "Este es un post de prueba" (autor "usuario de prueba", 29 abr).
+- **Evidencia**: el feed público muestra "Este es un post de prueba" (29 abr).
 - **Propuesta**: borrarlo u ocultarlo desde la moderación. Conviene revisar si hay más perfiles o hilos de prueba.
 - **Decisión (2026-12-04)**: se deja publicado; tiene 4 comentarios y 1 like.
 
@@ -106,7 +104,6 @@ El detalle original de cada ítem sigue abajo, con la evidencia del 2026-12-04.
 ### 18. Mapa de referenciales sobre las teselas del SIG · M–L
 - **Evidencia (2026-12-14)**: la base principal tiene 462.093 transacciones (215.402 curadas + 246.691 SII). inmogrid lee solo las curadas desde el espejo de Supabase, sin aplicar las correcciones, y el mapa público baja una muestra de 20.000 filas en JSON.
 - **Propuesta**: consumir el `.pmtiles` que ya publica el SIG en R2, con un filtro de Fuente, y dejar la API solo para la tabla, la ficha del admin y la tasación. Absorbe los puntos 8 y 9.
-- **Plan completo**: [plan-mapa-referenciales.md](plan-mapa-referenciales.md).
 
 ### 19. Modo oscuro con preferencia guardada · L · ✅ hecho 2026-12-22
 - **Pedido (2026-12-22)**: el sitio se siente demasiado blanco. Se quiere un modo oscuro que respete el amarillo de la marca y recuerde la última elección.

@@ -25,7 +25,6 @@ Esta carpeta contiene la documentación pública del proyecto. Si vas a contribu
 | [arquitectura/ROADMAP-refactor.md](arquitectura/ROADMAP-refactor.md) | Roadmap de refactor hacia la estructura actual |
 | [ROADMAP.md](ROADMAP.md) | Roadmap de producto — estado de cada ítem y orden sugerido según la encuesta |
 | [plan-modo-oscuro.md](plan-modo-oscuro.md) | Plan del modo oscuro: paleta, preferencia guardada y fases |
-| [plan-trabajo-2027.md](plan-trabajo-2027.md) | Plan de trabajo 2027: por qué el sitio se ve sencillo y qué hacer primero |
 
 ### Decisiones arquitectónicas (ADRs)
 

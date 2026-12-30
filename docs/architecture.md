@@ -13,14 +13,14 @@ Este documento describe el stack y la estructura interna de `inmogrid.cl`. Si va
 | Lenguaje | TypeScript 5 (strict) | Tipado estricto obligatorio |
 | Estilos | Tailwind CSS + shadcn-style primitives (Radix) | Sistema de diseño — ver [`design-system.md`](design-system.md) |
 | Design tokens | CSS vars en `globals.css` ↔ Tailwind | Two-layer system — ver [ADR-003](adr/ADR-003-design-tokens-two-layer-system.md) |
-| ORM | Prisma 6 | Supabase únicamente (Neon usa `postgres.js` raw) |
+| ORM | Prisma 6 | Datos de la aplicación (los referenciales usan `postgres.js` con SQL directo) |
 | Base de datos — Supabase | PostgreSQL | Profiles, posts, forum, events, contributions — **read/write** |
-| Base de datos — Neon | PostgreSQL + PostGIS | Referenciales (~21 k transacciones) + conservadores — **read-only**, ver [ADR-005](adr/ADR-005-dual-backend-supabase-neon.md) |
+| Referenciales | PostgreSQL + PostGIS | Transacciones y conservadores — **read-only**, desde una copia diaria de la base principal (Neon) en el schema `neon_mirror` de Supabase. Decisión original en [ADR-005](adr/ADR-005-dual-backend-supabase-neon.md) |
 | Auth | Supabase Auth (Google OAuth) | Sesiones, tokens, callbacks |
 | Storage | Supabase Storage | Imágenes de perfil y posts |
 | IA — Sofia RAG (pausada) | Gemini 2.5 Flash + text-embedding-004 | Chatbot `/sofia` — **deshabilitado desde 2026-04-24**, código conservado en `features/sofia-chat/` y rutas en `_sofia-disabled/`. Ver [ADR-006](adr/ADR-006-sofia-rag-gemini-integration.md) para el status |
 | Mapas | Leaflet + React Leaflet | Vista geoespacial |
-| Clustering mapa | supercluster + `L.divIcon` custom | Clustering + spiderfy — ver [ADR-007](adr/ADR-007-referenciales-ux-redesign.md) |
+| Mapa de referenciales | Teselas `.pmtiles` | Las publica el proyecto hermano [sig.gabrielpantoja.cl](https://github.com/gabrielpantoja-cl/sig.gabrielpantoja.cl). Si fallan, el mapa usa la API JSON con `supercluster`, ver [ADR-007](adr/ADR-007-referenciales-ux-redesign.md) |
 | Geocoder | `leaflet-geosearch` + Nominatim | Búsqueda por dirección restringida a Chile |
 | Editor rich-text | Tiptap 3 + sanitize-html | Hilos del foro, comentarios, posts del blog |
 | Tabla de datos | `@tanstack/react-table` + shadcn-style primitives | Paginación + filtros URL-sync + truncado inteligente |
@@ -45,7 +45,7 @@ src/
 │   │   └── ...             # API privada (auth requerida)
 │   └── auth/               # Login, callback, signout
 ├── features/               # Lógica de dominio organizada por feature
-│   ├── conservadores/      # Directorio CBR (lee de Neon)
+│   ├── conservadores/      # Directorio CBR (lee de `neon_mirror`)
 │   ├── forum/              # Hilos, comentarios, likes, bookmarks, reportes
 │   ├── networking/         # Conexiones entre perfiles
 │   ├── posts/              # Blog (admin) + notas de usuario
@@ -93,16 +93,18 @@ Los modelos principales (ver `prisma/schema.prisma`):
 | `InmogridBadge` / `InmogridUserBadge` / `InmogridPointsLedger` | `badges`, `user_badges`, `points_ledger` | Gamificación |
 | `AuditLog` | `audit_logs` | Bitácora de acciones sensibles |
 
-> El prefijo `inmogrid_` fue eliminado en abril 2026 cuando el proyecto obtuvo una base Supabase dedicada. Si ves referencias a `inmogrid_profiles` o similares en docs antiguos, ya no aplican. Desde 2026-04-24 el proyecto Supabase `<supabase-project-ref>` es 100% de inmogrid.cl — las bases compartidas con proyectos hermanos quedaron discontinuadas.
+> El prefijo `inmogrid_` fue eliminado en abril 2026 cuando el proyecto obtuvo una base Supabase dedicada. Si ves referencias a `inmogrid_profiles` o similares en docs antiguos, ya no aplican. El proyecto Supabase se comparte con sig.gabrielpantoja.cl, que mantiene ahí la copia `neon_mirror`.
 
-### Neon (postgres.js, read-only)
+### Referenciales: schema `neon_mirror` (postgres.js, read-only)
+
+La app no consulta Neon directamente: lee una copia que se restaura cada día en Supabase. `REFERENCIALES_DATABASE_URL` permite apuntar a otra base; si no está, se usa `DATABASE_URL`.
 
 | Tabla | Registros | Rol |
 |---|---|---|
-| `referenciales` | ~21.000 | Transacciones verificadas, con PostGIS `geom`, `monto` BigInt, `comprador`/`vendedor` como PII |
+| `referenciales` | ~215.000 (dic. 2026) | Transacciones verificadas, con PostGIS `geom`, `monto` BigInt, `comprador`/`vendedor` como PII |
 | `conservadores` | 91 | Directorio CBR (nombre, región, jurisdicción, contacto) |
 
-Todo el SQL de Neon vive en `src/shared/lib/queries/referenciales.ts`. Ver [ADR-005](adr/ADR-005-dual-backend-supabase-neon.md) para el flujo completo.
+Todo el SQL de referenciales vive en `src/shared/lib/queries/referenciales.ts`. Ver [ADR-005](adr/ADR-005-dual-backend-supabase-neon.md) para el flujo completo.
 
 **Campos relevantes** (convención Prisma camelCase ↔ Postgres snake_case):
 
@@ -125,7 +127,7 @@ Todo el SQL de Neon vive en `src/shared/lib/queries/referenciales.ts`. Ver [ADR-
 3. Generar el SQL manual en `prisma/migrations/YYYYMMDDHHMMSS_nombre/migration.sql`
 4. Pegar el SQL en el SQL Editor de Supabase
 
-La razón: aunque el proyecto Supabase ya no es compartido (desde abril 2026), mantenemos el control manual para auditar cada cambio antes de aplicarlo — no hay `prisma migrate deploy` en ningún ambiente. Los archivos `migration.sql` son la fuente de verdad del historial de cambios y quedan versionados en el repo.
+La razón: el proyecto Supabase es compartido, así que mantenemos el control manual para auditar cada cambio antes de aplicarlo — no hay `prisma migrate deploy` en ningún ambiente. Los archivos `migration.sql` son la fuente de verdad del historial de cambios y quedan versionados en el repo.
 
 **Triggers en `auth.users`**: desde 2026-04-24 no existe ningún trigger custom. La creación del row de `profiles` en signup es responsabilidad exclusiva de `src/app/auth/callback/route.ts` (que usa `generateUniqueUsername()` para evitar colisiones). Mantener esta política — los triggers anteriores rompieron dos veces por schema drift.
 
@@ -209,7 +211,7 @@ const { user, profile, isLoading, isAuthenticated, isAdmin } = useAuth()
 
 ## API
 
-### `/api/v1/*` — Datos de referenciales (Neon, rate-limited, CORS abierto)
+### `/api/v1/*` — Datos de referenciales (rate-limited, CORS abierto)
 
 Ver [ADR-005](adr/ADR-005-dual-backend-supabase-neon.md) para el modelo dual-backend.
 
@@ -399,8 +401,8 @@ Diseño completo y razones en [ADR-004](adr/ADR-004-public-route-group-and-share
 DATABASE_URL="postgresql://...@pooler.supabase.com:6543/postgres?pgbouncer=true"
 DIRECT_URL="postgresql://...@pooler.supabase.com:5432/postgres"
 
-# Neon PostgreSQL — referenciales read-only (obligatoria para /api/v1/*)
-NEON_DATABASE_URL="postgresql://...@ep-xxx.aws.neon.tech/referenciales?sslmode=require"
+# Referenciales (opcional — si falta, se usa DATABASE_URL y su schema neon_mirror)
+# REFERENCIALES_DATABASE_URL="postgresql://..."
 
 # Supabase Auth (públicas — se inline en el bundle al build time)
 NEXT_PUBLIC_SUPABASE_URL="https://[ref].supabase.co"
@@ -422,13 +424,13 @@ NEXT_PUBLIC_BASE_URL="https://inmogrid.cl"
 RESEND_API_KEY="re_..."
 ```
 
-Tanto `DATABASE_URL` como `DIRECT_URL` son obligatorias para Prisma — si falta una, Prisma falla con `P1012`. `NEON_DATABASE_URL` es obligatoria para cualquier endpoint bajo `/api/v1/*` o `/api/referenciales/map-data`. `GEMINI_API_KEY` no es necesaria hoy (Sofia pausada) pero queda documentada para cuando se reactive.
+Tanto `DATABASE_URL` como `DIRECT_URL` son obligatorias para Prisma — si falta una, Prisma falla con `P1012`. `REFERENCIALES_DATABASE_URL` es opcional: sin ella, los referenciales se leen con `DATABASE_URL`. `GEMINI_API_KEY` no es necesaria hoy (Sofia pausada) pero queda documentada para cuando se reactive.
 
 ### Vercel — Production vs Preview vs Development
 
 Las env vars en Vercel se configuran **por environment** (Production, Preview, Development) de forma independiente. Si una var está solo en "Production", los Preview deployments de feature branches la tendrán vacía.
 
-- Todas las `NEXT_PUBLIC_*` + `DATABASE_URL` + `DIRECT_URL` + `NEON_DATABASE_URL` + `GEMINI_API_KEY` deben estar marcadas para **Production y Preview** simultáneamente.
+- Todas las `NEXT_PUBLIC_*` + `DATABASE_URL` + `DIRECT_URL` + `GEMINI_API_KEY` deben estar marcadas para **Production y Preview** simultáneamente.
 - El código de `useAuth` está diseñado para no crashear el build si falta una `NEXT_PUBLIC_SUPABASE_*` (ver patrón "SSR-safe hooks" en [`patrones.md`](arquitectura/patrones.md)), pero la auth en runtime sí requiere las vars.
 
 ### Migraciones de schema
