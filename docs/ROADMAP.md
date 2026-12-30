@@ -32,7 +32,7 @@ Esfuerzo: **S** = cambio acotado a pocos archivos · **M** = una sección o vari
 | 15 | Ritmo de contenido | P2 | continuo | 🟡 Un hilo nuevo el 2026-12-06 |
 | 16 | Medir antes de invertir | P2 | S | ⬜ Pendiente |
 | 17 | Páginas de referenciales por comuna | P2 | L | ⬜ Pendiente |
-| 22 | Red de seguridad: CI y pruebas | P2 | M | ⬜ Pendiente |
+| 22 | Red de seguridad: CI y pruebas | P2 | M | 🟡 2026-12-30: CI con tipos, lint y Jest; faltan las capturas con Playwright |
 | 23 | Datos estructurados del foro sin `comment` (aviso de Search Console) | P2 | S | ⬜ Pendiente |
 | 24 | Tasación sin dirección no da resultado (ventas sin fecha primero en la búsqueda por comuna) | P0 | S | ✅ Hecho 2026-12-27 (`88e604b`) |
 

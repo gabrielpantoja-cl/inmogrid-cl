@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+Guidance for coding agents working in this repository. This is the single source of truth: `CLAUDE.md` only imports it.
 
 ## Project Overview
 
@@ -17,14 +17,17 @@ inmogrid.cl operates with **two backends**:
 | Backend | Engine | Client | Purpose | Access |
 |---------|--------|--------|---------|--------|
 | **Supabase** | PostgreSQL | Prisma ORM | Profiles, posts, connections, events, chat, contributions | Read/Write |
-| **Neon** | PostgreSQL + PostGIS | postgres.js (raw SQL) | Real estate transactions (`referenciales` ~85k+, growing) + CBR directory (`conservadores` 91 records) | **Read-only** |
+| **Referenciales** | PostgreSQL + PostGIS (`neon_mirror` schema in Supabase, restored daily from Neon) | postgres.js (raw SQL) | Real estate transactions (`referenciales`, ~215k as of Dec 2026) + CBR directory (`conservadores` 91 records) | **Read-only** |
 
 **Key rules**:
+- The app does **not** query Neon directly: it reads the `neon_mirror` copy through `DATABASE_URL` (or `REFERENCIALES_DATABASE_URL` if set). The Supabase project is shared with sig.gabrielpantoja.cl. Notes below that say "Neon" describe the upstream database.
+- The public map uses the `.pmtiles` published by sig.gabrielpantoja.cl; the JSON API is the fallback.
 - Neon queries are **read-only** — all SQL lives in `src/shared/lib/queries/referenciales.ts` (covers both `referenciales` and `conservadores` tables)
 - **Schema changes come from the upstream ingestion pipeline, not from here**. The `referenciales` table is owned by a separate ingestion service repo; that service runs migrations (raw SQL against Neon) and notifies us. There is NO `Referencial` model in `prisma/schema.prisma` — Prisma only points at Supabase. `prisma migrate diff`/`resolve` do not apply against Neon either (Neon is not in the Prisma connection).
 - **Always check Neon tables first** with `mcp__neon__get_database_tables` before assuming a table doesn't exist — Neon holds more than just `referenciales`
 - `monto` (transaction amounts) are **always String** in API responses — never `Number` (BigInt precision)
 - PostGIS coordinates use `ST_X(geom)`/`ST_Y(geom)` with fallback to `lat`/`lng` columns
+- **`referenciales.cbr` column was dropped (2026-05-19)**: Do not `SELECT cbr` directly — the column no longer exists in Neon. Access CBR name via `LEFT JOIN conservadores c ON r."conservadorId" = c.id` then `c.nombre AS cbr`. The `Contribution.cbr` field in Supabase (Prisma) is unaffected — it's a separate user-input table.
 - **Surface split is the source of truth (post 2026-04-29 cleanup)**: `superficieTerreno` / `superficieConstruida` + `destino` (1-letter SII code) son la fuente única. La columna legacy `superficie` quedó **deprecated**: nullable en Neon (era NOT NULL), eliminada en Supabase `contributions`, no expuesta en el JSON de `/api/v1/map-data` ni leída por el frontend. **~33.4%** de los registros pre-migración aún tienen los splits en NULL hasta que la ingesta upstream complete la cobertura. Consumers deben tratar ambos splits como opcionales. Ver `src/features/referenciales/lib/destino.ts` para el diccionario SII.
 - User contributions go to Supabase staging (`contributions`) → admin review → pipeline to Neon (single source of truth for `referenciales`)
 - Full decision record: `docs/adr/ADR-005-dual-backend-supabase-neon.md`
@@ -252,7 +255,7 @@ The `referenciales` experience is split across five routes:
 - **Phase 5 status (DB cleanup — parcial)**:
   - Neon: snapshot de respaldo de los valores legacy creado antes de relajar la columna. `ALTER COLUMN superficie DROP NOT NULL` aplicado; columna marcada `DEPRECATED 2026-04-29`. **El DROP COLUMN definitivo sigue pendiente** — bloqueado hasta que la ingesta upstream alcance >=95% de cobertura split.
   - Supabase `contributions`: `DROP COLUMN superficie` aplicado. `prisma/schema.prisma` actualizado.
-  - El detalle operativo de la ingesta upstream y el plan de cobertura viven fuera de este repo (`infra/privado/`).
+  - El detalle operativo de la ingesta upstream y el plan de cobertura viven fuera de este repo (private).
 
 **When to migrate to Mapbox** (decision postponed):
 - If search traffic exceeds Nominatim's limit (1 req/sec per IP) — realistic only with aggressive autocomplete firing on every keystroke, which is NOT the current pattern.
@@ -279,8 +282,6 @@ The `referenciales` experience is split across five routes:
   users/profile           → GET/PUT current user's profile
   posts/                  → GET/POST user's posts
   posts/[id]/             → GET/PUT/DELETE single post
-  chat/                   → Sofia AI chat (legacy, OpenAI)
-  sofia/chat/             → Sofia RAG chat (Gemini, SSE streaming)
   delete-account/         → Account deletion
   revalidate/             → Next.js cache revalidation
   referenciales/
@@ -317,8 +318,8 @@ PROTECTED_PATHS = ['/dashboard']
 DATABASE_URL="postgresql://...@pooler.supabase.com:6543/postgres?pgbouncer=true"
 DIRECT_URL="postgresql://...@pooler.supabase.com:5432/postgres"
 
-# Neon PostgreSQL — referenciales read-only (required for /api/v1/)
-NEON_DATABASE_URL="postgresql://...@ep-xxx.aws.neon.tech/referenciales?sslmode=require"
+# Referenciales (optional — falls back to DATABASE_URL and its neon_mirror schema)
+# REFERENCIALES_DATABASE_URL="postgresql://..."
 
 # Supabase Auth (public — safe in browser)
 NEXT_PUBLIC_SUPABASE_URL="https://[ref].supabase.co"
@@ -328,28 +329,27 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
 UPSTASH_REDIS_REST_URL="https://xxx.upstash.io"
 UPSTASH_REDIS_REST_TOKEN="AXxx..."
 
-# Gemini AI — Sofia RAG chatbot (required for /sofia and /api/sofia/)
+# Gemini AI — Sofia RAG chatbot (paused, not needed today)
 GEMINI_API_KEY="AIza..."
 
 # Optional
 NEXT_PUBLIC_BASE_URL="https://inmogrid.cl"
-OPENAI_API_KEY="..."                # Legacy chat (/api/chat) — will be removed
 RESEND_API_KEY="..."
 ```
 
-Both `DATABASE_URL` and `DIRECT_URL` are required for Prisma. `NEON_DATABASE_URL` is required for the `/api/v1/` referenciales endpoints. `GEMINI_API_KEY` is required for the Sofia RAG chatbot. All must be set in Vercel environment variables for production.
+Both `DATABASE_URL` and `DIRECT_URL` are required for Prisma. Both must be set in Vercel for production.
 
 ## Infrastructure
 
 - **Production**: Vercel (auto-deploy on push to `main`)
-- **DNS**: Cloudflare (proxy OFF) — see `Codex.local.md` for specific records
-- **Supabase project**: see `Codex.local.md`
-- **Neon project**: see `Codex.local.md`
-- **N8N**: separate VPS service (URL in `Codex.local.md`)
+- **DNS**: Cloudflare (proxy OFF) — see `CLAUDE.local.md` for specific records
+- **Supabase project**: see `CLAUDE.local.md`
+- **Neon project**: see `CLAUDE.local.md`
+- **N8N**: separate VPS service (URL in `CLAUDE.local.md`)
 
 ## Sofia RAG Chatbot ([ADR-006](docs/adr/ADR-006-sofia-rag-gemini-integration.md))
 
-Public page at `/sofia`. RAG-powered assistant for Chilean real estate.
+**Disabled since 2026-04-24.** The code is kept under `_sofia-disabled/` route folders. RAG-powered assistant for Chilean real estate.
 
 - **LLM**: Gemini 2.5 Flash (free tier, 500 req/day)
 - **Embeddings**: Gemini text-embedding-004 (768 dim, free)
@@ -366,7 +366,7 @@ Key files:
 - `src/features/sofia/lib/persistence.ts` — Conversation storage
 - `src/app/api/sofia/chat/route.ts` — SSE streaming endpoint
 
-## Specialized Agents (`.Codex/agents/`)
+## Specialized Agents (`.claude/agents/`)
 
 There are **5 specialized agents**, each with trigger-oriented descriptions and explicit handoff rules. The orchestrator role is filled by the main session — there is no separate `inmogrid-orchestrator` agent. There is also no `api-developer` agent: API routes are owned by whichever specialist owns the data/UI it serves.
 

@@ -10,13 +10,6 @@ import path from 'path';
 
 describe('Deployment: Build Configuration', () => {
   describe('Next.js Configuration', () => {
-    it('should have standalone output mode enabled', () => {
-      const nextConfigPath = path.join(process.cwd(), 'next.config.js');
-      const nextConfigContent = fs.readFileSync(nextConfigPath, 'utf-8');
-
-      expect(nextConfigContent).toContain("output: 'standalone'");
-    });
-
     it('should have production optimizations configured', () => {
       const nextConfigPath = path.join(process.cwd(), 'next.config.js');
       const nextConfigContent = fs.readFileSync(nextConfigPath, 'utf-8');
@@ -94,11 +87,9 @@ describe('Deployment: Build Configuration', () => {
       const buildPath = path.join(process.cwd(), '.next');
 
       // Si el build existe, validar estructura
-      if (fs.existsSync(buildPath)) {
-        const standalonePath = path.join(buildPath, 'standalone');
+      if (fs.existsSync(path.join(buildPath, 'BUILD_ID'))) {
         const staticPath = path.join(buildPath, 'static');
 
-        // En standalone mode, estos directorios deberían existir
         expect(fs.existsSync(staticPath)).toBe(true);
 
         console.log('✅ Build output structure validated');

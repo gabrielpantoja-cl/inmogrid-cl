@@ -9,6 +9,16 @@ Plataforma de conocimiento inmobiliario abierto: perfiles profesionales, conteni
 - **Visión y principios:** [docs/vision.md](docs/vision.md)
 - **Arquitectura técnica:** [docs/architecture.md](docs/architecture.md)
 
+![Mapa de transacciones de inmogrid.cl, con estadísticas y las comunas con más datos](docs/images/mapa-referenciales.webp)
+
+## Qué incluye
+
+- **Mapa de transacciones** con filtros por comuna, destino, año y fuente.
+- **Tasación referencial** por comparación de mercado, con rango y puntaje de confianza. El método y su error medido están en [docs/tasacion-algoritmo.md](docs/tasacion-algoritmo.md).
+- **Foro, blog y directorio** de profesionales y Conservadores de Bienes Raíces.
+
+Comparte datos con [sig.gabrielpantoja.cl](https://github.com/gabrielpantoja-cl/sig.gabrielpantoja.cl), un SIG abierto para ecoinformática y tasación de suelo: el SIG publica las teselas del mapa e inmogrid las muestra a un público general.
+
 ---
 
 ## Stack

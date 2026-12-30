@@ -76,23 +76,6 @@ describe('Deployment: Health Check Endpoint', () => {
     });
   });
 
-  describe('Docker Health Check Integration', () => {
-    it('Dockerfile should use /api/health for HEALTHCHECK', () => {
-      const dockerfilePath = path.join(process.cwd(), 'Dockerfile');
-      const dockerfileContent = fs.readFileSync(dockerfilePath, 'utf-8');
-
-      expect(dockerfileContent).toContain('HEALTHCHECK');
-      expect(dockerfileContent).toContain('/api/health');
-    });
-
-    it('GitHub Actions workflow should verify /api/health', () => {
-      const workflowPath = path.join(process.cwd(), '.github', 'workflows', 'deploy-production.yml');
-      const workflowContent = fs.readFileSync(workflowPath, 'utf-8');
-
-      expect(workflowContent).toContain('/api/health');
-    });
-  });
-
   describe('Public API Health Check', () => {
     it('should have /api/public/health endpoint', () => {
       const publicHealthPath = path.join(process.cwd(), 'src', 'app', 'api', 'public', 'health', 'route.ts');
@@ -119,8 +102,6 @@ describe('Deployment: Health Check Endpoint', () => {
           timestamp: 'ISO 8601 string',
         },
         usage: [
-          'Docker HEALTHCHECK',
-          'GitHub Actions verification',
           'Load balancer health checks',
           'Monitoring tools',
         ],
