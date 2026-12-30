@@ -1,6 +1,6 @@
 # Roadmap de producto — inmogrid.cl
 
-**Diagnóstico original**: 2026-12-04 · **Última revisión**: 2026-12-22, contra el código (`3a6ee50`)
+**Diagnóstico original**: 2026-12-04 · **Última revisión**: 2026-12-22, contra el código (`d54f046`)
 **Contexto**: el dominio vence el 2027-04-09 y la encuesta `/encuesta` (cierra 2027-03-25) decide si se renueva. Este roadmap lista lo más débil y lo más feo del sitio hoy, ordenado por prioridad, para saber por dónde partir si la comunidad vota por continuar.
 
 **Método**: recorrido del sitio en producción (`www.inmogrid.cl`) con Playwright en desktop (1280 px) y móvil (390 px), en modo claro y oscuro, como visitante anónimo. Páginas revisadas: `/` (foro), `/foro/[slug]`, `/tasacion`, `/referenciales`, `/directorio`, `/eventos`. Cada punto incluye la evidencia, dónde está en el código y una propuesta de solución.
@@ -34,7 +34,7 @@ Esfuerzo: **S** = cambio acotado a pocos archivos · **M** = una sección o vari
 | 17 | Páginas de referenciales por comuna | P2 | L | ⬜ Pendiente |
 | 22 | Red de seguridad: CI y pruebas | P2 | M | 🟡 2026-12-30: CI con tipos, lint y Jest; faltan las capturas con Playwright |
 | 23 | Datos estructurados del foro sin `comment` (aviso de Search Console) | P2 | S | ⬜ Pendiente |
-| 24 | Tasación sin dirección no da resultado (ventas sin fecha primero en la búsqueda por comuna) | P0 | S | ✅ Hecho 2026-12-27 (`88e604b`) |
+| 24 | Tasación sin dirección no da resultado (ventas sin fecha primero en la búsqueda por comuna) | P0 | S | ✅ Hecho 2026-12-27 (`280c65d`) |
 
 El detalle original de cada ítem sigue abajo, con la evidencia del 2026-12-04.
 
