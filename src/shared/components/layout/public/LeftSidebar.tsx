@@ -10,6 +10,7 @@ import {
   BuildingLibraryIcon,
   CalculatorIcon,
 } from '@heroicons/react/24/outline';
+import { Github } from 'lucide-react';
 import type { ComponentType, SVGProps } from 'react';
 import { useAuth } from '@/shared/hooks/useAuth';
 
@@ -54,6 +55,8 @@ const SECONDARY: NavItem[] = [];
 // solo con navegación de recursos del ecosistema — las acciones personales
 // (editar perfil, mis aportes, admin) viven en el dropdown del avatar.
 const ACCOUNT: NavItem[] = [];
+
+const REPO_URL = 'https://github.com/gabrielpantoja-cl/inmogrid-cl';
 
 interface LeftSidebarProps {
   onNavigate?: () => void;
@@ -117,16 +120,26 @@ export function LeftSidebar({ onNavigate }: LeftSidebarProps) {
         </div>
       )}
 
-      {/* Legales al pie del sidebar — único acceso desde que eliminamos
+      {/* Legales y código fuente al pie del sidebar — único acceso desde que eliminamos
           el footer global. Son links discretos pero siempre visibles en
           cualquier ruta con shell público (incluye auth y no-auth). */}
-      <div className="mt-auto pt-4 flex gap-3 text-[11px] text-gray-400">
+      <div className="mt-auto pt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-400">
         <Link href="/privacy" className="hover:text-gray-700 transition-colors">
           Privacidad
         </Link>
         <Link href="/terms" className="hover:text-gray-700 transition-colors">
           Términos
         </Link>
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Código fuente en GitHub (se abre en una pestaña nueva)"
+          className="inline-flex items-center gap-1 hover:text-gray-700 transition-colors"
+        >
+          <Github className="w-3.5 h-3.5 shrink-0" aria-hidden />
+          Código fuente
+        </a>
       </div>
     </nav>
   );
