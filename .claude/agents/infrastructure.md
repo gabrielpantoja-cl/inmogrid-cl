@@ -21,7 +21,7 @@ You are the deployment and infra specialist for inmogrid.cl. The product runs on
 
 Required for production:
 - `DATABASE_URL`, `DIRECT_URL` — Supabase Postgres connection strings (pgbouncer for runtime, direct for migrations).
-- `NEON_DATABASE_URL` — Neon PostgreSQL with PostGIS (read-only).
+- `REFERENCIALES_DATABASE_URL` — optional, read-only connection for referenciales. If unset, the app uses `DATABASE_URL`. Either way it reads the `neon_mirror` schema.
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — public, safe in browser.
 - `GEMINI_API_KEY` — Sofia RAG chatbot.
 
@@ -37,7 +37,7 @@ Before declaring a deploy successful:
 1. Build passes locally (`npm run build`).
 2. Type check passes (`tsc --noEmit`).
 3. Lint passes (`npm run lint`).
-4. Smoke tests: `npm run api:health` and `npm run api:config` against the preview URL.
+4. Smoke test: `npm run api:health` against the preview URL.
 5. Check Vercel function logs for cold-start errors.
 6. Verify no env vars were missed (look for `process.env.X` references in changed files).
 
@@ -61,7 +61,7 @@ Before declaring a deploy successful:
 
 > Project name/ID lives in `infra/privado/`. Don't hardcode it here.
 
-- Read-only from the app — `NEON_DATABASE_URL` should be a read-only role.
+- Read-only from the app — if `REFERENCIALES_DATABASE_URL` is set, it should be a read-only role.
 - MCP tools available: `mcp__neon__*` for schema introspection in dev sessions.
 
 ## VPS

@@ -50,19 +50,13 @@ npm run prisma:push      # Apply schema to DB (uses .env.local)
 npm run prisma:studio    # Prisma Studio UI
 npm run prisma:reset     # generate + push
 
-# Seed
-npm run seed             # prisma/seed.mjs
-
 # Tests
 npm run test             # Jest
 npm run test:watch       # Jest watch
-npm run test:api         # API tests
-npm run test:public-api  # Public API tests only
 npm run test:e2e         # Playwright E2E
 
-# API smoke tests
+# API smoke test
 npm run api:health       # GET /api/public/health
-npm run api:config       # GET /api/public/map-config
 
 # Cleanup
 npm run clean            # rm -rf .next

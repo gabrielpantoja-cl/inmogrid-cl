@@ -4,6 +4,8 @@
 **Status**: Accepted
 **Deciders**: equipo de inmogrid.cl
 
+> **Nota (2026-12-31)**: la variable que este ADR llama `NEON_DATABASE_URL` hoy se llama `REFERENCIALES_DATABASE_URL` y es opcional. Si falta, la app usa `DATABASE_URL`. En ambos casos lee el schema `neon_mirror` (ver `src/shared/lib/neon.ts`).
+
 ## Context
 
 `inmogrid.cl` combina dos conjuntos de datos con características muy distintas:

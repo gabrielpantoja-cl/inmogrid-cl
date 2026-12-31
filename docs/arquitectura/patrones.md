@@ -249,7 +249,6 @@ Si un componente crece más allá de 200 líneas, **descomponerlo** antes de com
 
 ```bash
 npm run test                # Jest
-npm run test:api            # API tests
 npm run test:e2e            # Playwright
 ```
 
