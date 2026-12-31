@@ -2,7 +2,7 @@
 name: security-review
 description: Quick security review of recent code changes. Use before merging PRs or deploying to check for common vulnerabilities, secret leaks, and auth bypass issues.
 context: fork
-agent: security-auditor-agent
+agent: security-auditor
 allowed-tools: Read, Grep, Glob, Bash(git diff *), Bash(git log *)
 disable-model-invocation: false
 ---

@@ -26,7 +26,7 @@ Default to **server components**. Use `'use client'` only when:
 - You need browser APIs (`window`, `localStorage`, `navigator`).
 - You need event handlers (`onClick`, `onSubmit`).
 
-Auth gating per CLAUDE.md:
+Auth gating per AGENTS.md:
 ```tsx
 // Server component / page.tsx
 import { requireAuth, requireAdmin, requireProfessionalProfile } from '@/shared/lib/supabase/auth'
@@ -56,7 +56,7 @@ Both `(public)` and authenticated routes use the same `AppShell` — never break
 
 - **No Redux, no Zustand, no Jotai**. Use React state + URL params + server components.
 - **URL is source of truth** for filters, pagination, search. Pattern: `searchParams` in server components, `useSearchParams()` in client.
-- **Optimistic updates**: `useTransition` + `router.refresh()` after mutation. See `cuenta/privacidad/PrivacyToggle.tsx` for the canonical pattern.
+- **After a mutation**: call `router.refresh()` so server components reload. See `src/shared/components/forum/CommentComposer.tsx`.
 
 ## Forms & validation
 
@@ -94,4 +94,4 @@ Primitives live in `src/shared/components/ui/primitives/` (table, popover, etc.)
 - **The page needs a new column / new field from the DB** → hand off to `database-manager` for the schema work, then come back for the binding.
 - **The form posts to a new contribute endpoint or touches PII fields** → hand off to `data-ingestion` for the Zod schema and any masking. You consume the validated payload, you don't invent it.
 - **You added a route handler under `/api/*`** → hand off to `security-auditor` to verify the auth gate is the first thing in the handler.
-- **The page reads a server-side env var that doesn't exist yet** → hand off to `infrastructure` to wire it in Vercel and document it in CLAUDE.md.
+- **The page reads a server-side env var that doesn't exist yet** → hand off to `infrastructure` to wire it in Vercel and document it in AGENTS.md.

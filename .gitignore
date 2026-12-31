@@ -78,10 +78,12 @@ scripts/migrations/
 
 # Claude Code — personal/local files (gitignored)
 CLAUDE.local.md
+AGENTS.local.md
 .claude/settings.local.json
 # Note: .claude/agents/ se commitea — son prompts de comportamiento
 # del proyecto, no contienen secretos. Cualquier agent que requiera
-# datos sensibles debe leerlos desde infra/privado/, no inlinearlos.
+# datos sensibles debe leerlos desde la documentación privada del
+# mantenedor, no inlinearlos.
 
 # Local-only scripts/utilities
 src/_private/

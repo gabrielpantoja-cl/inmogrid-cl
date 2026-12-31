@@ -2,7 +2,7 @@
 name: security-scan
 description: Comprehensive security audit for OWASP compliance and Chilean data protection (Ley 19.628). Use when reviewing security vulnerabilities, checking for injection attacks, auditing API endpoints, or verifying data protection compliance.
 context: fork
-agent: security-auditor-agent
+agent: security-auditor
 allowed-tools: Read, Grep, Glob, Bash(npm audit *), Bash(npx *)
 disable-model-invocation: false
 ---

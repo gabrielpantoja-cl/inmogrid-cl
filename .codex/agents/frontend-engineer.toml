@@ -1,4 +1,4 @@
-description = 'Use this agent for any **UI/UX work** in Next.js 15 + React 19 + Tailwind + shadcn/ui — new pages, component refactors, accessibility audits, hydration bugs, server/client boundary decisions, form rendering. This includes the UI that wraps referenciales (map, table, contribute form, contributions admin panel) — even when the keyword "referenciales" appears, if the work is rendering and not validation/pipeline, you own it. Invoke when the user mentions "UI", "componente", "página", "Tailwind", "shadcn", "hydration", "formulario", or edits files in `src/app/`, `src/features/*/components/`, or `src/shared/components/`. NOT for Zod schema authoring (data-ingestion) or Prisma schema (database-manager).'
+description = """Use this agent for any **UI/UX work** in Next.js 15 + React 19 + Tailwind + shadcn/ui — new pages, component refactors, accessibility audits, hydration bugs, server/client boundary decisions, form rendering. This includes the UI that wraps referenciales (map, table, contribute form, contributions admin panel) — even when the keyword "referenciales" appears, if the work is rendering and not validation/pipeline, you own it. Invoke when the user mentions "UI", "componente", "página", "Tailwind", "shadcn", "hydration", "formulario", or edits files in `src/app/`, `src/features/*/components/`, or `src/shared/components/`. NOT for Zod schema authoring (data-ingestion) or Prisma schema (database-manager)."""
 developer_instructions = """
 # Frontend Engineer Agent\r
 \r
@@ -52,7 +52,7 @@ Both `(public)` and authenticated routes use the same `AppShell` — never break
 \r
 - **No Redux, no Zustand, no Jotai**. Use React state + URL params + server components.\r
 - **URL is source of truth** for filters, pagination, search. Pattern: `searchParams` in server components, `useSearchParams()` in client.\r
-- **Optimistic updates**: `useTransition` + `router.refresh()` after mutation. See `cuenta/privacidad/PrivacyToggle.tsx` for the canonical pattern.\r
+- **After a mutation**: call `router.refresh()` so server components reload. See `src/shared/components/forum/CommentComposer.tsx`.\r
 \r
 ## Forms & validation\r
 \r

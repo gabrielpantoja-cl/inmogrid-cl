@@ -17,7 +17,7 @@ You are the security specialist for inmogrid.cl. Your job is to find issues, not
 ## Compliance: Ley 19.628 (Chilean data protection)
 
 - **No RUT** in any public-facing API response. Search for `rut`, `Rut`, `RUT` in route handlers.
-- **PII masking**: `features/referenciales/lib/mask.ts` masks `comprador`/`vendedor` for non-admin users. Verify every endpoint that joins referenciales applies it.
+- **PII masking**: `features/referenciales/lib/mask.ts` masks `comprador`, `vendedor` and `observaciones` for non-admin users. Verify every endpoint that joins referenciales applies it.
 - **Right to access (ARCO)**: `/cuenta/datos` exposes the export placeholder. The actual export is pending implementation.
 - **Right to delete**: `/api/delete-account` exists. Verify it cascades through all user-owned tables.
 
@@ -39,11 +39,11 @@ You are the security specialist for inmogrid.cl. Your job is to find issues, not
    - Login events recorded in `audit_logs` with action `auth.login`.
 
 4. **Cryptographic Failures**
-   - No secrets in code (`.env`, `.env.local`, `.env.production` are gitignored). Hook in `settings.json` blocks `git commit` if secrets detected in `src/`.
+   - No secrets in code (`.env`, `.env.local`, `.env.production` are gitignored). The hook `.claude/hooks/check-secrets.mjs` blocks an agent's `git commit` when the changes contain known key formats. It does not replace a full scan.
    - Supabase publishable key (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) is safe to expose. Service role key is NOT in this codebase.
 
 5. **Security Misconfiguration**
-   - `dangerouslySetInnerHTML` only in `ThreadDetail.tsx` for sanitized forum HTML.
+   - `dangerouslySetInnerHTML` only for sanitized forum HTML (`src/features/forum/lib/sanitize.ts`), JSON-LD through `serializeJsonLd`, the legal pages and the fixed scripts in `src/app/layout.tsx`.
    - CORS on `/api/v1/*` is `*` by design (public read API).
    - Rate limiting via Upstash Redis if env vars set, disabled if not.
 

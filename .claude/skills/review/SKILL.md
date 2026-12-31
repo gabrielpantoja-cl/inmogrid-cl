@@ -21,7 +21,7 @@ Review the current changes in this branch for code quality, security, and correc
    - No RUT exposure in any public endpoint response.
    - PII masking (`features/referenciales/lib/mask.ts`) applied to `comprador`/`vendedor` for non-admin readers.
 4. **Build sanity**: confirm `npm run build` would pass — flag any obvious type drift between Prisma client and call sites.
-5. **DB migrations**: if `prisma/schema.prisma` changed, verify the matching SQL exists in `scripts/sql/YYYY-MM-DD-*.sql`. If not, flag as blocker — see CLAUDE.md "Database Notes" for why.
+5. **DB migrations**: if `prisma/schema.prisma` changed, verify the matching SQL exists in `scripts/sql/YYYY-MM-DD-*.sql`. If not, flag as blocker — see AGENTS.md "Database Notes" for why.
 
 ## Output
 

@@ -2,7 +2,7 @@
 name: deploy
 description: Pre-deployment checklist and Vercel deployment for inmogrid.cl. Use when preparing a production deployment, verifying build health, or triggering a deploy.
 context: fork
-agent: infrastructure-agent
+agent: infrastructure
 allowed-tools: Read, Grep, Glob, Bash(npm run *), Bash(npx vercel *), mcp__vercel__*, Bash(git *)
 disable-model-invocation: false
 ---

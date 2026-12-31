@@ -19,7 +19,7 @@ Validate with ContributionInputSchema (discriminated union: new | correction | r
    ↓
 INSERT into Supabase `contributions` table (staging)
    ↓ status: pending
-Admin review at /admin/contributions (PATCH /api/referenciales/contributions/[id]/review)
+Admin review: PATCH /api/referenciales/contributions/[id]/review (no admin page yet)
    ↓ status: approved
 [Manual / pipeline] sync to Neon `referenciales`
 ```
@@ -31,9 +31,9 @@ Admin review at /admin/contributions (PATCH /api/referenciales/contributions/[id
 | Field | Format | Constraint |
 |---|---|---|
 | **ROL SII** | `^\d{1,5}-\d{1,4}$` | Strict for `new`/`correction`, relaxed for `report` (the whole point of reporting is broken data) |
-| **Fojas** | `^[0-9]+(\s?([vV](?:uelta)?|[vV]ta)?)?$` | Number + optional `v`/`vta`/`vuelta` suffix |
+| **Fojas** | String, max 50 | Number, often with a `v`/`vta`/`vuelta` suffix. Not validated beyond length |
 | **Año** | 1900–2100 | Integer |
-| **Fecha escritura** | `YYYY-MM-DD` | Not in future, not before 1900 |
+| **Fecha escritura** | ISO 8601 datetime | The schema only checks the format; `flags.ts` marks years before 1900 or in the future |
 | **Latitud** | -56.0 to -17.5 | Chilean territory bounds (strict for new/correction; relaxed for report) |
 | **Longitud** | -76.0 to -66.0 | Same as above |
 | **Monto** | Integer ≥ 0 | **No separators** (`150000000`, NOT `150.000.000`). Stored as `BigInt`, returned as String in JSON. |
@@ -54,11 +54,11 @@ When extending the schema, preserve this discrimination.
 
 Every transaction record must carry CBR attribution (the `cbr` field). User contributions to be approved without CBR are flagged for admin review.
 
-`comprador` / `vendedor` are PII per Ley 19.628 — they are masked for non-admin readers via `features/referenciales/lib/mask.ts`. Any new endpoint that exposes referenciales data MUST apply this mask server-side.
+`comprador`, `vendedor` and `observaciones` (free text that can name the parties) are PII per Ley 19.628 — they are masked for non-admin readers via `features/referenciales/lib/mask.ts`. Any new endpoint that exposes referenciales data MUST apply this mask server-side.
 
 ## Suspicious row heuristic
 
-`features/referenciales/lib/flags.ts` flags rows with: `monto_zero`, `superficie_large` (>10k m²), `fecha_invalid`, `rol_invalid`. This is **derived, not persisted** — the Neon table is read-only. The UI shows badges + a "report this row" CTA.
+`features/referenciales/lib/flags.ts` flags rows with: `monto_zero`, `superficie_terreno_alta`, `superficie_construida_alta`, `superficie_construida_baja` (thresholds per `destino`), `fecha_invalid`, `rol_invalid`. This is **derived, not persisted** — the Neon table is read-only. The UI shows badges + a "report this row" CTA.
 
 ## Bulk upload (`/api/referenciales/contribute/bulk`)
 

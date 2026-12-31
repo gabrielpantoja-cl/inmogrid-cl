@@ -2,7 +2,7 @@
 name: ingest-chile-data
 description: Ingest and validate Chilean real estate transaction data from CBR sources. Use when processing CSV/JSON property data files, importing bulk real estate records, or validating Chilean property identifiers (ROL, fojas, CBR).
 context: fork
-agent: data-ingestion-agent
+agent: data-ingestion
 allowed-tools: Read, Grep, Glob, Bash, Edit, Write
 disable-model-invocation: false
 ---

@@ -2,7 +2,7 @@
 name: optimize-db-queries
 description: Analyze and optimize PostgreSQL + PostGIS database queries for performance. Use when investigating slow queries, optimizing spatial joins, improving index strategy, or tuning database performance for Chilean real estate data.
 context: fork
-agent: database-manager-agent
+agent: database-manager
 allowed-tools: Read, Grep, Glob, Bash(npx prisma *)
 disable-model-invocation: false
 ---
