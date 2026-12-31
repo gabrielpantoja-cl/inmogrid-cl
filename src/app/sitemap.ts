@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: BASE_URL, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
     { url: `${BASE_URL}/blog`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${BASE_URL}/tasacion`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${BASE_URL}/referenciales`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
     // Directorio — dos tabs, ambos indexables. El tab default (profesionales)
     // queda sin querystring para maximizar SEO; el de conservadores se

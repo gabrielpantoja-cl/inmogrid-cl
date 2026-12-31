@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const thread = await getThreadBySlug(slug);
   if (!thread) {
     return {
-      title: 'Hilo no encontrado · inmogrid',
+      title: 'Hilo no encontrado',
       alternates: { canonical: `https://inmogrid.cl/foro/${slug}` },
     };
   }
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogImage = `https://inmogrid.cl/api/og/thread/${thread.slug}`;
 
   return {
-    title: `${thread.title} · inmogrid`,
+    title: thread.title,
     description,
     alternates: { canonical: url },
     openGraph: {

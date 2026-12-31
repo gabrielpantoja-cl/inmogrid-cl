@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Términos de Servicio · inmogrid.cl',
+  title: 'Términos de Servicio',
   alternates: { canonical: 'https://inmogrid.cl/terms' },
 };
 import TimeStamp from '@/shared/components/layout/common/TimeStamp';

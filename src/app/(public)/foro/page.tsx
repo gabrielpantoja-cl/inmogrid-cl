@@ -19,7 +19,7 @@ import type { ThreadListItem } from '@/shared/components/forum/types';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Foro inmobiliario · inmogrid.cl',
+  title: 'Foro inmobiliario',
   description:
     'Comunidad chilena de profesionales inmobiliarios: tasadores, peritos, corredores, abogados y propietarios comparten dudas, casos y mejores prácticas.',
   alternates: { canonical: 'https://inmogrid.cl/foro' },

@@ -6,7 +6,7 @@ import { NewThreadForm } from './NewThreadForm';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Nuevo hilo · inmogrid',
+  title: 'Nuevo hilo',
   description: 'Publicar un nuevo hilo en el foro de inmogrid.',
 };
 

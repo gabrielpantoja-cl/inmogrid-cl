@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Política de Privacidad · inmogrid.cl',
+  title: 'Política de Privacidad',
   alternates: { canonical: 'https://inmogrid.cl/privacy' },
 };
 import TimeStamp from '@/shared/components/layout/common/TimeStamp';

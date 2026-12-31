@@ -2,7 +2,7 @@ import { requireAuth } from '@/shared/lib/supabase/auth';
 import HistorialTasacionesClient from './HistorialTasacionesClient';
 
 export const metadata = {
-  title: 'Mis tasaciones · inmogrid.cl',
+  title: 'Mis tasaciones',
   description: 'Historial de tasaciones gratuitas realizadas en inmogrid.cl.',
 };
 

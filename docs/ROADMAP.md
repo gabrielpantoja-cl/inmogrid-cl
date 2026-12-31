@@ -17,7 +17,7 @@ Esfuerzo: **S** = cambio acotado a pocos archivos · **M** = una sección o vari
 | 4 | Contenido de prueba publicado | P0 | S | ⏸ Descartado |
 | — | Dependencias vulnerables y endurecimiento de la API | P0 | M | ✅ Hecho 2026-12-22: 0 avisos en producción |
 | 6 | Widget UF: número que "corre" | P1 | S | 🟡 Parcial: ya no mueve el buscador, pero sigue animando desde 0 |
-| 7 | Títulos duplicados o genéricos | P1 | S | ⬜ Pendiente |
+| 7 | Títulos duplicados o genéricos | P1 | S | ✅ Hecho 2026-12-31: `/tasacion` con título y canónica propios, y en el sitemap |
 | 8 | Vista inicial del mapa | P1 | M | 🟡 Abre en Chile y con teselas; falta revisar los filtros en móvil |
 | 9 | Estadísticas que confunden | P1 | S | 🟡 El resumen del mapa ya usa medianas; revisar las vistas restantes |
 | 10 | Directorio desprolijo | P1 | S | ✅ 2026-12-22 |
@@ -75,7 +75,7 @@ El detalle original de cada ítem sigue abajo, con la evidencia del 2026-12-04.
 - **Dónde**: `src/shared/components/layout/common/UfWidget.tsx`.
 - **Propuesta**: mostrar el valor directo, sin count-up, y cachearlo (es un dato diario). Así la pastilla gris dura lo mínimo.
 
-### 7. Títulos de pestaña duplicados o genéricos (SEO) · S
+### 7. Títulos de pestaña duplicados o genéricos (SEO) · S · ✅ hecho 2026-12-31
 - **Evidencia**: `/foro` → "Foro inmobiliario · inmogrid.cl | inmogrid.cl". Hilo → "… · inmogrid | inmogrid.cl". `/tasacion` → el título genérico del sitio, porque la página es `'use client'` y no exporta `metadata`.
 - **Propuesta**: quitar el sufijo manual cuando el `template` del layout ya agrega `| inmogrid.cl`. En `/tasacion`, mover el `'use client'` a un componente hijo y exportar `metadata` desde el `page.tsx` (es de las páginas que más tráfico de Google puede atraer).
 
