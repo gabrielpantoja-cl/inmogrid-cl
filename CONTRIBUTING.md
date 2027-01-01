@@ -36,7 +36,7 @@ cd inmogrid-cl
 npm install
 ```
 
-Configurá tus variables de entorno copiando `.env.example` a `.env.local` — ver instrucciones en el [README](README.md#variables-de-entorno).
+Configurá tus variables de entorno copiando `.env.example` a `.env.local` — ver instrucciones en el [README](README.md#getting-started).
 
 ### 2. Branch
 

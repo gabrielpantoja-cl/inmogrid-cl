@@ -1,74 +1,50 @@
 # inmogrid.cl
 
-> **Ecosistema inmobiliario abierto y colaborativo para Chile.** Proyecto open source.
+An open, collaborative platform for real estate professionals in Chile. It does not sell or broker property, and nobody can pay for ranking.
 
-Plataforma de conocimiento inmobiliario abierto: perfiles profesionales, contenido, networking, agenda de eventos del sector y acceso a datos públicos de transacciones. **No vende propiedades. No intermedia transacciones. No tiene algoritmos de pago por posicionamiento.**
+**Live site:** [inmogrid.cl](https://inmogrid.cl)
 
-- **Sitio en producción:** https://inmogrid.cl
-- **Manifiesto:** [docs/manifesto.md](docs/manifesto.md)
-- **Visión y principios:** [docs/vision.md](docs/vision.md)
-- **Arquitectura técnica:** [docs/architecture.md](docs/architecture.md)
+![inmogrid.cl transaction map, with statistics and the communes with the most data](docs/images/mapa-referenciales.webp)
 
-![Mapa de transacciones de inmogrid.cl, con estadísticas y las comunas con más datos](docs/images/mapa-referenciales.webp)
+## Features
 
-## Qué incluye
+- Map of property transactions, filtered by commune, land use, year and source
+- Free market-comparison appraisal with a value range and confidence score ([method and measured error](docs/tasacion-algoritmo.md))
+- Forum, blog, events and a directory of professionals and property registries (CBR)
+- Public [API](https://inmogrid.cl/api/v1/docs) for transaction data and appraisals
 
-- **Mapa de transacciones** con filtros por comuna, destino, año y fuente.
-- **Tasación referencial** por comparación de mercado, con rango y puntaje de confianza. El método y su error medido están en [docs/tasacion-algoritmo.md](docs/tasacion-algoritmo.md).
-- **Foro, blog y directorio** de profesionales y Conservadores de Bienes Raíces.
-
-Comparte datos con [sig.gabrielpantoja.cl](https://github.com/gabrielpantoja-cl/sig.gabrielpantoja.cl), un SIG abierto para ecoinformática y tasación de suelo: el SIG publica las teselas del mapa e inmogrid las muestra a un público general.
-
----
+Map tiles are published by [sig.gabrielpantoja.cl](https://github.com/gabrielpantoja-cl/sig.gabrielpantoja.cl), an open GIS for eco-informatics and land appraisal.
 
 ## Stack
 
-Next.js 15 · React 19 · TypeScript · Prisma · PostgreSQL · Tailwind CSS · Vercel.
+Next.js 15, React 19, TypeScript, Prisma, Supabase (PostgreSQL and Auth), Tailwind CSS and Vercel.
 
-Detalles completos en [docs/architecture.md](docs/architecture.md).
+## Getting started
 
----
-
-## Empezar a desarrollar
-
-Requisitos: Node.js 20+, npm 10+, una instancia PostgreSQL (p. ej. Supabase).
+You need Node.js 20 or later and a Supabase project.
 
 ```bash
 git clone https://github.com/gabrielpantoja-cl/inmogrid-cl.git
 cd inmogrid-cl
 npm install
-cp .env.example .env.local    # completar valores
+cp .env.example .env.local   # fill in your values
 npm run prisma:generate
-npm run dev                   # http://localhost:3000
+npm run dev                  # http://localhost:3000
 ```
 
-Ver [docs/architecture.md](docs/architecture.md) para variables de entorno y estructura del repo.
+Transaction data comes from an external pipeline and is not included in this repository.
 
-### Comandos útiles
+Before opening a pull request, run `npm run lint`, `npx tsc --noEmit` and `npm test`.
 
-```bash
-npm run dev            # Next.js con Turbopack
-npm run lint           # ESLint
-npm run test           # Jest
-npm run test:e2e       # Playwright
-npm run prisma:studio  # UI de Prisma
-```
+## Documentation
 
----
+The project docs are written in Spanish.
 
-## Cómo contribuir
+- [Manifesto](docs/manifesto.md) and [vision](docs/vision.md)
+- [Architecture](docs/architecture.md) and [design decisions](docs/adr/)
+- [Roadmap](docs/ROADMAP.md)
+- [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md)
 
-Las contribuciones son bienvenidas. Antes de abrir un PR:
+## License
 
-1. Leé [`CONTRIBUTING.md`](CONTRIBUTING.md) y [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
-2. Abrí un **issue** describiendo el cambio si es algo más que un typo o un fix chico.
-3. Respetá la [estructura feature-first](docs/adr/ADR-001-feature-first-architecture.md) y los [patrones de código](docs/arquitectura/patrones.md).
-4. Corré `npm run lint` y `npm run test` antes de hacer push.
-
----
-
-## Licencia
-
-[MIT](LICENSE) © contribuidores de `inmogrid.cl`.
-
-Los datos publicados dentro de la plataforma mantienen sus propias condiciones de uso — ver https://inmogrid.cl/terms.
+[MIT](LICENSE). Data published on the platform has its own [terms of use](https://inmogrid.cl/terms).
