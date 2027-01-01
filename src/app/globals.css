@@ -453,6 +453,42 @@ a.mention:hover {
   text-decoration: underline;
 }
 
+/* Texto del foro y del editor: Preflight deja enlaces, parrafos y listas sin estilo
+   y el plugin de typography no esta instalado. `.markdown-content` (blog, legales)
+   tiene sus propios estilos. `:where()` deja que las utilidades sigan ganando. */
+:where(.prose:not(.markdown-content)) a {
+  color: #8a6100;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+:where(.dark .prose:not(.markdown-content)) a {
+  color: rgb(var(--primary));
+}
+:where(.prose:not(.markdown-content)) p {
+  margin-block: 0.75em;
+}
+:where(.prose:not(.markdown-content)) ul {
+  list-style: disc;
+  margin-block: 0.75em;
+  padding-left: 1.5em;
+}
+:where(.prose:not(.markdown-content)) ol {
+  list-style: decimal;
+  margin-block: 0.75em;
+  padding-left: 1.5em;
+}
+:where(.prose:not(.markdown-content)) li p {
+  margin-block: 0.25em;
+}
+:where(.prose:not(.markdown-content)) blockquote {
+  border-left: 3px solid rgb(var(--primary) / 0.4);
+  padding-left: 1em;
+}
+:where(.prose:not(.markdown-content)) > :first-child {
+  margin-top: 0;
+}
+
 /* ============================================================
    Impresión — informe de tasación
    ============================================================ */
