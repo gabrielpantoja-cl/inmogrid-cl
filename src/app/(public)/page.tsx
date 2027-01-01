@@ -5,7 +5,7 @@
 import {
   listThreads,
   listTrendingTags,
-  listUnansweredThreads,
+  listActiveThreads,
   buildPreview,
   type ThreadSort,
 } from '@/features/forum';
@@ -30,15 +30,16 @@ export default async function Page({ searchParams }: PageProps) {
 
   let initialThreads: ThreadListItem[] = [];
   let trendingTags: { tag: string; count: number }[] = [];
-  let unanswered: Array<{
+  let activeThreads: Array<{
     id: string;
     title: string;
     slug: string;
-    createdAt: string;
+    commentCount: number;
+    lastCommentAt: string;
   }> = [];
 
   try {
-    const [rows, tags, unansweredRows] = await Promise.all([
+    const [rows, tags, activeRows] = await Promise.all([
       listThreads({
         limit: 20,
         sort,
@@ -46,7 +47,7 @@ export default async function Page({ searchParams }: PageProps) {
         viewerId: viewer?.id,
       }),
       listTrendingTags({ days: 30, limit: 8 }),
-      listUnansweredThreads({ limit: 5, days: 90 }),
+      listActiveThreads({ limit: 5 }),
     ]);
 
     initialThreads = rows.map((t) => ({
@@ -67,11 +68,12 @@ export default async function Page({ searchParams }: PageProps) {
       author: t.author,
     }));
     trendingTags = tags;
-    unanswered = unansweredRows.map((u) => ({
-      id: u.id,
-      title: u.title,
-      slug: u.slug,
-      createdAt: u.createdAt.toISOString(),
+    activeThreads = activeRows.map((t) => ({
+      id: t.id,
+      title: t.title,
+      slug: t.slug,
+      commentCount: t.commentCount,
+      lastCommentAt: t.lastCommentAt.toISOString(),
     }));
   } catch (err) {
     console.error(
@@ -95,7 +97,7 @@ export default async function Page({ searchParams }: PageProps) {
           <div className="sticky top-[calc(5rem+var(--banner-h))]">
             <ForumSidebar
               trendingTags={trendingTags}
-              unanswered={unanswered}
+              activeThreads={activeThreads}
               activeTag={tag?.trim() || undefined}
             />
           </div>

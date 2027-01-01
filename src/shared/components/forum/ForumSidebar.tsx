@@ -10,16 +10,17 @@ interface TrendingTag {
   count: number;
 }
 
-interface UnansweredItem {
+interface ActiveThreadItem {
   id: string;
   title: string;
   slug: string;
-  createdAt: string;
+  commentCount: number;
+  lastCommentAt: string;
 }
 
 interface Props {
   trendingTags: TrendingTag[];
-  unanswered: UnansweredItem[];
+  activeThreads: ActiveThreadItem[];
   /** Si hay un tag activo en el filtro, lo destacamos en la lista. */
   activeTag?: string;
 }
@@ -37,11 +38,11 @@ function relativeTime(iso: string): string {
 
 /**
  * Sidebar derecho del foro — server component, datos pre-renderizados.
- * Pinta tres bloques: CTA crear hilo + tags trending + hilos sin responder.
+ * Pinta tres bloques: CTA crear hilo + tags trending + conversaciones recientes.
  *
  * Pensado para desktop ≥1024px; en mobile/tablet la home no lo monta.
  */
-export function ForumSidebar({ trendingTags, unanswered, activeTag }: Props) {
+export function ForumSidebar({ trendingTags, activeThreads, activeTag }: Props) {
   return (
     <div className="space-y-4">
       {/* CTA — siempre visible para invitar a contribuir */}
@@ -101,30 +102,32 @@ export function ForumSidebar({ trendingTags, unanswered, activeTag }: Props) {
         </section>
       )}
 
-      {unanswered.length > 0 && (
+      {activeThreads.length > 0 && (
         <section
-          aria-labelledby="sidebar-unanswered"
+          aria-labelledby="sidebar-active"
           className="rounded-xl border border-gray-200 bg-card p-4"
         >
           <h2
-            id="sidebar-unanswered"
+            id="sidebar-active"
             className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 mb-3"
           >
             <ChatBubbleLeftEllipsisIcon className="h-3.5 w-3.5" aria-hidden />
-            Esperan respuesta
+            Conversaciones recientes
           </h2>
           <ul className="space-y-3">
-            {unanswered.map((u) => (
-              <li key={u.id}>
+            {activeThreads.map((t) => (
+              <li key={t.id}>
                 <Link
-                  href={`/foro/${u.slug}`}
+                  href={`/foro/${t.slug}`}
                   className="group block"
                 >
                   <p className="text-sm font-medium text-gray-800 leading-snug line-clamp-2 group-hover:text-primary transition-colors">
-                    {u.title}
+                    {t.title}
                   </p>
                   <p className="mt-0.5 text-[11px] text-gray-500">
-                    {relativeTime(u.createdAt)}
+                    {t.commentCount}{' '}
+                    {t.commentCount === 1 ? 'comentario' : 'comentarios'} ·{' '}
+                    {relativeTime(t.lastCommentAt)}
                   </p>
                 </Link>
               </li>
@@ -133,7 +136,7 @@ export function ForumSidebar({ trendingTags, unanswered, activeTag }: Props) {
         </section>
       )}
 
-      {trendingTags.length === 0 && unanswered.length === 0 && (
+      {trendingTags.length === 0 && activeThreads.length === 0 && (
         <div className="rounded-xl border border-dashed border-gray-300 bg-card p-4 text-center text-xs text-gray-500">
           La comunidad recién se está activando. Tu hilo puede ser la chispa.
         </div>

@@ -1,7 +1,7 @@
 export {
   listThreads,
   listTrendingTags,
-  listUnansweredThreads,
+  listActiveThreads,
   getThreadBySlug,
   listCommentsByThread,
   createThread,

@@ -135,31 +135,32 @@ export async function listTrendingTags(opts: { days?: number; limit?: number } =
 }
 
 /**
- * Hilos publicados sin comentarios. Sirve al sidebar para invitar a la
- * comunidad a responder lo que está esperando atención.
+ * Hilos publicados que tienen comentarios, ordenados por el más reciente.
+ * Los hilos sin comentarios no aparecen: muchos son informativos y no
+ * esperan respuesta. Raw SQL porque Prisma no ordena por el máximo de una
+ * relación.
  */
-export async function listUnansweredThreads(opts: { limit?: number; days?: number } = {}) {
+export async function listActiveThreads(opts: { limit?: number } = {}) {
   const limit = Math.min(Math.max(opts.limit ?? 5, 1), 20);
-  const days = Math.max(opts.days ?? 90, 1);
-  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-  return prisma.forumThread.findMany({
-    where: {
-      status: 'published',
-      commentCount: 0,
-      createdAt: { gte: since },
-    },
-    orderBy: { createdAt: 'desc' },
-    take: limit,
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      createdAt: true,
-      author: {
-        select: { id: true, username: true, fullName: true, avatarUrl: true },
-      },
-    },
-  });
+  return prisma.$queryRaw<
+    Array<{
+      id: string;
+      title: string;
+      slug: string;
+      commentCount: number;
+      lastCommentAt: Date;
+    }>
+  >`
+    SELECT t.id, t.title, t.slug,
+           COUNT(c.id)::int AS "commentCount",
+           MAX(c.created_at) AS "lastCommentAt"
+    FROM threads t
+    JOIN comments c ON c.thread_id = t.id
+    WHERE t.status = 'published'
+    GROUP BY t.id
+    ORDER BY "lastCommentAt" DESC
+    LIMIT ${limit}
+  `;
 }
 
 export async function getThreadBySlug(slug: string, viewerId?: string) {
