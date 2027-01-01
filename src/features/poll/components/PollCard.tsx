@@ -47,7 +47,7 @@ export function PollCard({ onDismiss, onVoted, titleId = 'poll-title' }: Props) 
           </h2>
         </div>
         <p className="text-sm text-neutral-300">
-          El sitio cierra el <strong className="text-white">9 de abril de 2027</strong>, cuando vence el
+          El sitio podría cerrar el <strong className="text-white">9 de abril de 2027</strong>, cuando vence el
           dominio. Lo mantengo solo y sin fines de lucro: <strong className="text-white">tu voto
           decide si lo renuevo</strong>.
         </p>

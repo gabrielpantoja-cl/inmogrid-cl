@@ -4,7 +4,7 @@ import { PollCard } from '@/features/poll';
 export const metadata: Metadata = {
   title: '¿Debe seguir inmogrid.cl?',
   description:
-    'inmogrid.cl cierra el 9 de abril de 2027. Vota si quieres que el sitio siga funcionando.',
+    'inmogrid.cl podría cerrar el 9 de abril de 2027. Vota si quieres que el sitio siga funcionando.',
   robots: { index: false, follow: true },
   alternates: { canonical: 'https://inmogrid.cl/encuesta' },
 };
