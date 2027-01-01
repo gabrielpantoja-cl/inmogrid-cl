@@ -5,8 +5,9 @@
 //  2. En una transacción, borra filas de public.* y auth.users.
 //  3. Devuelve 200 si todo fue atómico.
 //
-// Usamos `$executeRaw` porque la tabla `posts` tiene columnas legacy
-// (author_id, status, image) fuera del Prisma schema.
+// Usamos `$executeRaw` porque `auth.users` no está en el Prisma schema.
+// `contributions.reviewer_id` apunta a `auth.users` sin ON DELETE, así que se
+// deja en NULL antes de borrar: los aportes revisados son de otras personas.
 
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -80,12 +81,10 @@ export async function DELETE(request: NextRequest) {
 
   try {
     await prisma.$transaction([
-      // Posts (columna `author_id`)
-      prisma.$executeRaw`DELETE FROM public.posts WHERE author_id = ${userId}::uuid`,
+      prisma.$executeRaw`DELETE FROM public.posts WHERE user_id = ${userId}::uuid`,
 
-      // Tablas sin cascade automático — columna `user_id`
+      // Borrado explícito; `audit_logs` y `events` no tienen cascade
       prisma.$executeRaw`DELETE FROM public.audit_logs            WHERE user_id = ${userId}::uuid`,
-      prisma.$executeRaw`DELETE FROM public.chat_messages         WHERE user_id = ${userId}::uuid`,
       prisma.$executeRaw`DELETE FROM public.events                WHERE user_id = ${userId}::uuid`,
       prisma.$executeRaw`DELETE FROM public.professional_profiles WHERE user_id = ${userId}::uuid`,
       prisma.$executeRaw`
@@ -93,6 +92,9 @@ export async function DELETE(request: NextRequest) {
         WHERE requester_id = ${userId}::uuid OR receiver_id = ${userId}::uuid
       `,
       prisma.$executeRaw`DELETE FROM public.profiles WHERE id = ${userId}::uuid`,
+
+      // Quita la referencia como revisor sin borrar el aporte
+      prisma.$executeRaw`UPDATE public.contributions SET reviewer_id = NULL WHERE reviewer_id = ${userId}::uuid`,
 
       // auth.users (al final — si algo explotó antes, el usuario sigue
       // existiendo y puede volver a intentarlo)
